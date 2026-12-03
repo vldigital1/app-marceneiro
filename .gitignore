@@ -20,3 +20,9 @@ docs/_partes
 docs/2000-projetos-de-marcenaria.pdf
 docs/2000-projetos-de-marcenaria-49mb.pdf
 public/.well-known
+
+# chave de assinatura do app Android (NUNCA subir)
+docs/play/pacote/
+docs/play/*.zip
+*.keystore
+signing-key-info.txt

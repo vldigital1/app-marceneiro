@@ -40,6 +40,23 @@
       "port": 4177
     },
     {
+      "name": "teste-conta",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "VERCEL=1",
+        "NEXT_PUBLIC_LOJA=1",
+        "GOOGLE_CLIENT_ID=teste.apps.googleusercontent.com",
+        "LOGIN_TESTE=1",
+        "ADMIN_EMAILS=dono@gmail.com",
+        "next",
+        "start",
+        "-p",
+        "4179"
+      ],
+      "port": 4179
+    },
+    {
       "name": "dev-loja",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

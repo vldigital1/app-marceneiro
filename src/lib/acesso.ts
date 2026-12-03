@@ -1,13 +1,26 @@
 "use client";
 
-// Acesso ao conteúdo bloqueado. Quem decide é o servidor (api/*.php na Hostinger):
-// a senha é conferida lá e o navegador só recebe um cookie assinado, que o JavaScript não lê.
+// Acesso ao conteúdo bloqueado. Quem decide é o servidor (api/*.php na Hostinger, rota de API na Vercel):
+// a senha / a conta é conferida lá e o navegador só recebe um cookie assinado, que o JavaScript não lê.
 import { useCallback, useSyncExternalStore } from "react";
 import { withBase } from "./base";
 
-type Estado = { carregando: boolean; liberado: boolean; offline: boolean };
+export type Motivo = "lancamento" | "senha" | "cortesia" | "assinatura";
+type Estado = {
+  carregando: boolean;
+  liberado: boolean;
+  offline: boolean;
+  motivo: Motivo | null;
+  email: string | null;
+  ate: string | null;
+  /** o login com Google está configurado neste servidor? */
+  conta: boolean;
+  clienteGoogle: string;
+  admin: boolean;
+};
 
-let estado: Estado = { carregando: true, liberado: false, offline: false };
+const VAZIO: Estado = { carregando: true, liberado: false, offline: false, motivo: null, email: null, ate: null, conta: false, clienteGoogle: "", admin: false };
+let estado: Estado = VAZIO;
 const ouvintes = new Set<() => void>();
 let iniciado = false;
 
@@ -18,11 +31,13 @@ function set(next: Partial<Estado>) {
 
 export const api = (arquivo: string) => withBase(`/api/${arquivo}`);
 
-async function consultar() {
+type Resposta = { liberado?: boolean; motivo?: Motivo; email?: string | null; ate?: string | null; conta?: boolean; clienteGoogle?: string; admin?: boolean };
+
+export async function consultar() {
   try {
     const r = await fetch(api("status.php"), { credentials: "same-origin", cache: "no-store" });
-    const j = (await r.json()) as { liberado?: boolean };
-    set({ carregando: false, liberado: Boolean(j.liberado), offline: false });
+    const j = (await r.json()) as Resposta;
+    set({ carregando: false, liberado: Boolean(j.liberado), offline: false, motivo: j.motivo ?? null, email: j.email ?? null, ate: j.ate ?? null, conta: Boolean(j.conta), clienteGoogle: j.clienteGoogle ?? "", admin: Boolean(j.admin) });
   } catch {
     // sem backend (ex.: aberto direto do disco): tudo bloqueado continua bloqueado
     set({ carregando: false, liberado: false, offline: true });
@@ -38,13 +53,11 @@ function subscribe(cb: () => void) {
   return () => ouvintes.delete(cb);
 }
 
-const SERVER: Estado = { carregando: true, liberado: false, offline: false };
-
 export function useAcesso() {
   const s = useSyncExternalStore(
     subscribe,
     () => estado,
-    () => SERVER,
+    () => VAZIO,
   );
 
   const desbloquear = useCallback(async (senha: string): Promise<string | null> => {
@@ -57,10 +70,36 @@ export function useAcesso() {
       });
       const j = (await r.json()) as { ok?: boolean; erro?: string };
       if (j.ok) {
-        set({ liberado: true });
+        await consultar();
         return null;
       }
       return j.erro ?? "Senha incorreta.";
+    } catch {
+      return "Não foi possível falar com o servidor. Verifique sua internet.";
+    }
+  }, []);
+
+  /** Recebe o token do botão "Entrar com Google" e abre a sessão no servidor. */
+  const entrarGoogle = useCallback(async (credential: string): Promise<string | null> => {
+    try {
+      const r = await fetch(api("entrar.php"), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential }) });
+      const j = (await r.json()) as { ok?: boolean; erro?: string };
+      if (!j.ok) return j.erro ?? "Não foi possível entrar.";
+      await consultar();
+      return null;
+    } catch {
+      return "Não foi possível falar com o servidor. Verifique sua internet.";
+    }
+  }, []);
+
+  /** Manda ao servidor uma compra feita na Google Play para ele conferir e liberar. */
+  const confirmarCompra = useCallback(async (sku: string, token: string): Promise<string | null> => {
+    try {
+      const r = await fetch(api("assinar.php"), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku, token }) });
+      const j = (await r.json()) as { ok?: boolean; erro?: string };
+      if (!j.ok) return j.erro ?? "Não foi possível confirmar a compra.";
+      await consultar();
+      return null;
     } catch {
       return "Não foi possível falar com o servidor. Verifique sua internet.";
     }
@@ -70,11 +109,11 @@ export function useAcesso() {
     try {
       await fetch(api("sair.php"), { method: "POST", credentials: "same-origin" });
     } finally {
-      set({ liberado: false });
+      await consultar();
     }
   }, []);
 
-  return { ...s, desbloquear, sair };
+  return { ...s, desbloquear, entrarGoogle, confirmarCompra, sair };
 }
 
 /** Busca um conteúdo bloqueado (projeto, aula ou vídeo). Só responde com cookie válido. */

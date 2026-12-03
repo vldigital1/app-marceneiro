@@ -19,8 +19,12 @@ export default function PrivacidadePage() {
           as informações de quem usa o app, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
         </p>
 
-        <h2>1. Não pedimos cadastro</h2>
-        <p>O app funciona sem conta e sem login. Não pedimos seu nome, e-mail, telefone, documento ou localização para usar o app.</p>
+        <h2>1. Conta (opcional)</h2>
+        <p>
+          Para usar o app não é preciso criar cadastro: não pedimos nome, telefone, documento ou localização. A única exceção é a <strong>assinatura</strong> e o <strong>acesso cortesia</strong>: para
+          liberar o conteúdo exclusivo, você entra com a sua conta Google e nós recebemos e guardamos apenas o seu <strong>endereço de e-mail</strong>, para saber se a sua assinatura (ou cortesia) está
+          ativa. Não recebemos a sua senha do Google nem acesso aos seus outros dados.
+        </p>
 
         <h2>2. O que fica salvo no seu aparelho</h2>
         <p>Para o app lembrar o que você fez, algumas informações ficam guardadas <strong>somente no seu próprio aparelho</strong> (armazenamento local do navegador):</p>
@@ -45,10 +49,15 @@ export default function PrivacidadePage() {
           (por exemplo, o Google no Android), conforme a política dele. O app não grava nem envia o áudio para nós; o texto fica só no seu aparelho.
         </p>
 
-        <h2>5. Senha de acesso</h2>
+        <h2>5. Senha de acesso, login e assinatura</h2>
         <p>
           Quando você digita a senha de acesso, ela é conferida no nosso servidor e o app grava um cookie de acesso no seu aparelho, assinado digitalmente, só para lembrar que o
           conteúdo está liberado. Esse cookie não contém dados pessoais e expira automaticamente.
+        </p>
+        <p>
+          Quando você entra com o Google, o app grava um cookie de sessão com o seu e-mail e guardamos no nosso banco de dados o e-mail e a situação da sua assinatura (plano e data de
+          validade). A cobrança é feita inteiramente pela Google Play: <strong>não recebemos nem guardamos dados de cartão ou de pagamento</strong>. Esses dados são usados somente para liberar o
+          conteúdo e nunca são vendidos ou compartilhados com terceiros para publicidade.
         </p>
 
         <h2>6. Hospedagem e segurança</h2>
@@ -78,8 +87,8 @@ export default function PrivacidadePage() {
 
         <h2>10. Seus direitos</h2>
         <p>
-          Você pode pedir informações, correção ou exclusão de dados a qualquer momento. Como não guardamos cadastro, na maioria dos casos basta limpar os dados do app no
-          seu aparelho.
+          Você pode pedir informações, correção ou exclusão de dados a qualquer momento. Os dados guardados no aparelho você apaga limpando os dados do app. Para apagar o seu e-mail
+          do nosso banco de dados, peça pelo contato abaixo.
         </p>
 
         <h2>11. Contato</h2>

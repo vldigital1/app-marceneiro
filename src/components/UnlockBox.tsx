@@ -1,18 +1,37 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAcesso } from "@/lib/acesso";
+import { comprarPlay, podeAssinar, PRECO_ANUAL_PADRAO, PRECO_MENSAL_PADRAO, precosPlay, restaurarPlay, SKU_ANUAL, SKU_MENSAL, TESTE_GRATIS_DIAS } from "@/lib/play";
+import { LINK_PLAY, LOJA } from "@/lib/loja";
+import { GoogleBotao } from "./GoogleBotao";
 import { PixCard } from "./PixCard";
-import { LOJA } from "@/lib/loja";
 
-/** Cadeado + campo de senha + PIX. Some sozinho quando o acesso é liberado. */
+/** Cadeado + (assinatura | login | senha | PIX). Some sozinho quando o acesso é liberado. */
 export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false }: { titulo?: string; texto?: string; dark?: boolean }) {
-  const { desbloquear, carregando } = useAcesso();
+  const { desbloquear, carregando, conta, clienteGoogle, email, entrarGoogle, confirmarCompra, sair } = useAcesso();
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
+  const [noApp, setNoApp] = useState(false);
+  const [precos, setPrecos] = useState<Record<string, string>>({});
+  const [ocupado, setOcupado] = useState<string | null>(null);
+
+  // Na loja com login configurado, o caminho principal é a assinatura; senha fica escondida.
+  const assinatura = LOJA && conta;
+
+  useEffect(() => {
+    if (!assinatura) return;
+    void podeAssinar().then(setNoApp);
+    void precosPlay().then(setPrecos);
+  }, [assinatura]);
+
+  // Logou e já tinha assinado antes (reinstalou, trocou de aparelho)? Confere sozinho.
+  useEffect(() => {
+    if (assinatura && email && noApp) void restaurarPlay(confirmarCompra);
+  }, [assinatura, email, noApp, confirmarCompra]);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +44,43 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false 
     else setOk(true);
   };
 
+  const login = async (credential: string) => {
+    setErro(null);
+    const r = await entrarGoogle(credential);
+    if (r) setErro(r);
+  };
+
+  const assinar = async (sku: string) => {
+    setErro(null);
+    setOcupado(sku);
+    const r = await comprarPlay(sku, confirmarCompra);
+    setOcupado(null);
+    if (r) setErro(r);
+  };
+
+  const mensal = precos[SKU_MENSAL] ?? PRECO_MENSAL_PADRAO;
+  const anual = precos[SKU_ANUAL] ?? PRECO_ANUAL_PADRAO;
+
+  const campoSenha = (
+    <form onSubmit={enviar} className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <label htmlFor="senha-desbloqueio" className="sr-only">
+        Senha de desbloqueio
+      </label>
+      <input
+        id="senha-desbloqueio"
+        type="password"
+        autoComplete="off"
+        value={senha}
+        onChange={(e) => setSenha(e.target.value)}
+        placeholder="Senha de desbloqueio"
+        className={`min-w-0 flex-1 rounded-xl border px-4 py-3 text-base focus:outline-none ${dark ? "border-bark-900/10 bg-white text-bark-900 placeholder:text-bark-500 focus:border-wood-400" : "border-bark-900/20 bg-white focus:border-wood-500"}`}
+      />
+      <button disabled={enviando || carregando} className="btn-cta rounded-xl px-6 py-3 text-base">
+        {enviando ? "Conferindo…" : "Desbloquear"}
+      </button>
+    </form>
+  );
+
   return (
     <div className={`rounded-2xl border p-5 sm:p-6 ${dark ? "border-bark-900/10 bg-white text-bark-900" : "border-wood-400/40 bg-wood-50"}`}>
       <div className="flex items-start gap-4">
@@ -35,28 +91,88 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false 
           </svg>
         </span>
         <div>
-          <h3 className={`font-display text-xl ${dark ? "text-bark-900" : "text-bark-900"}`}>{titulo}</h3>
-          <p className={`mt-1 text-sm ${dark ? "text-bark-700" : "text-bark-700"}`}>{LOJA ? "Conteúdo exclusivo para quem tem acesso ao App do Marceneiro. Já tem acesso? Digite sua senha." : (texto ?? "Digite a senha de desbloqueio que você recebeu no WhatsApp para liberar todas as aulas e todos os projetos.")}</p>
+          <h3 className="font-display text-xl text-bark-900">{assinatura ? "Assine o App do Marceneiro" : titulo}</h3>
+          <p className="mt-1 text-sm text-bark-700">
+            {assinatura
+              ? `Todos os projetos, aulas, móveis sob medida e orçamentos liberados. Comece com ${TESTE_GRATIS_DIAS} dias grátis e cancele quando quiser.`
+              : LOJA
+                ? "Conteúdo exclusivo para quem tem acesso ao App do Marceneiro. Já tem acesso? Digite sua senha."
+                : (texto ?? "Digite a senha de desbloqueio que você recebeu no WhatsApp para liberar todas as aulas e todos os projetos.")}
+          </p>
         </div>
       </div>
 
-      <form onSubmit={enviar} className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="senha-desbloqueio" className="sr-only">
-          Senha de desbloqueio
-        </label>
-        <input
-          id="senha-desbloqueio"
-          type="password"
-          autoComplete="off"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          placeholder="Senha de desbloqueio"
-          className={`min-w-0 flex-1 rounded-xl border px-4 py-3 text-base focus:outline-none ${dark ? "border-bark-900/10 bg-white text-bark-900 placeholder:text-bark-500 focus:border-wood-400" : "border-bark-900/20 bg-white focus:border-wood-500"}`}
-        />
-        <button disabled={enviando || carregando} className="btn-cta rounded-xl px-6 py-3 text-base">
-          {enviando ? "Conferindo…" : "Desbloquear"}
-        </button>
-      </form>
+      {assinatura ? (
+        <div className="mt-5">
+          {!email ? (
+            <>
+              <p className="mb-3 text-sm font-semibold text-bark-800">Entre com sua conta Google para começar:</p>
+              <GoogleBotao clientId={clienteGoogle} onCredential={login} />
+              <p className="mt-3 text-center text-xs text-bark-600">Usamos só o seu e-mail para identificar a sua assinatura (ou cortesia).</p>
+            </>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-bark-700">
+                Conta: <strong className="break-all">{email}</strong>{" "}
+                <button onClick={() => void sair()} className="underline">
+                  trocar
+                </button>
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button disabled={!noApp || ocupado !== null} onClick={() => void assinar(SKU_ANUAL)} className="btn-cta flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
+                  <span className="text-xs font-semibold uppercase tracking-wide">Melhor preço · economize 50%</span>
+                  <span className="font-display text-lg">{ocupado === SKU_ANUAL ? "Abrindo…" : `${anual} por ano`}</span>
+                  <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
+                </button>
+                <button disabled={!noApp || ocupado !== null} onClick={() => void assinar(SKU_MENSAL)} className="btn-ghost flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
+                  <span className="text-xs font-semibold uppercase tracking-wide">Mensal</span>
+                  <span className="font-display text-lg">{ocupado === SKU_MENSAL ? "Abrindo…" : `${mensal} por mês`}</span>
+                  <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
+                </button>
+              </div>
+              {!noApp && (
+                <p className="mt-3 text-sm text-bark-700">
+                  Para assinar, abra o app pela Google Play.{" "}
+                  <a href={LINK_PLAY} className="font-semibold underline" target="_blank" rel="noopener noreferrer">
+                    Abrir na Play Store
+                  </a>
+                </p>
+              )}
+              <p className="mt-3 text-xs text-bark-600">
+                Depois dos {TESTE_GRATIS_DIAS} dias grátis, a cobrança é automática ({mensal}/mês ou {anual}/ano) na sua conta Google. Cancele a qualquer momento em Play Store → Pagamentos e assinaturas → Assinaturas.
+              </p>
+              {noApp && (
+                <button onClick={() => void restaurarPlay(confirmarCompra).then((r) => !r && setErro("Não encontrei assinatura ativa nesta conta Google."))} className="mt-2 text-sm font-semibold underline">
+                  Já assinei — restaurar acesso
+                </button>
+              )}
+            </>
+          )}
+          <details className="mt-5 text-sm">
+            <summary className="cursor-pointer font-semibold text-bark-700">Tenho uma senha de acesso</summary>
+            {campoSenha}
+          </details>
+        </div>
+      ) : (
+        <>
+          <div className="mt-5">{campoSenha}</div>
+          {conta && !email && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold text-bark-800">Ganhou acesso por e-mail? Entre com sua conta Google:</p>
+              <GoogleBotao clientId={clienteGoogle} onCredential={login} />
+            </div>
+          )}
+          {conta && email && (
+            <p className="mt-3 text-sm text-bark-700">
+              Conta: <strong className="break-all">{email}</strong> — esta conta ainda não tem acesso liberado.{" "}
+              <button onClick={() => void sair()} className="underline">
+                trocar
+              </button>
+            </p>
+          )}
+        </>
+      )}
+
       <AnimatePresence>
         {erro && (
           <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 text-sm font-semibold text-red-400" role="alert">
@@ -65,7 +181,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false 
         )}
         {ok && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-sm font-semibold text-leaf-700" role="status">
-            App desbloqueado! Carregando o conteúdo…
+            Conferindo seu acesso…
           </motion.p>
         )}
       </AnimatePresence>
