@@ -73,6 +73,8 @@
   footer { color: var(--bark-600); font-size: 12px; text-align: center; padding: 24px 16px 40px; }
   @media (prefers-reduced-motion: reduce) { figure { animation: none; opacity: 1; transform: none; } .btn:hover { transform: none; } }
   @media print {
+    body.bloq > * { display: none !important; }
+    body.bloq::after { content: "Impressão do plano de corte: recurso para assinantes do App do Marceneiro."; display: block; padding: 40px; font: 18px sans-serif; }
     header .hero, .no-print, footer { display: none !important; }
     body { background: #fff; }
     .grid { grid-template-columns: 1fr; }
@@ -271,8 +273,25 @@
   $("add").onclick = () => { rows.push(mk([`Peça ${rows.length + 1}`, 1, 500, 300, 1])); renderRows(); calc(); const ins = $("rows").querySelectorAll('input[data-k="name"]'); ins[ins.length - 1]?.focus(); };
   $("clear").onclick = () => { rows = []; renderRows(); calc(); };
   $("example").onclick = () => { rows = EXAMPLE.map(mk); renderRows(); calc(); };
-  $("print").onclick = () => window.print();
+  // Versão da loja: o plano básico (montar e ver o plano) é grátis; imprimir e copiar a lista é para assinantes.
+  let completo = true;
+  const pedirAssinatura = () => {
+    if (confirm("Imprimir o plano e copiar a lista fazem parte do plano de corte completo, para assinantes do App do Marceneiro (3 dias grátis). Ver como assinar?")) location.href = "../membro/";
+  };
+  fetch("../api/status.php", { credentials: "same-origin", cache: "no-store" })
+    .then((r) => r.json())
+    .then((j) => {
+      if (j && j.loja && !j.liberado) {
+        completo = false;
+        document.body.classList.add("bloq");
+        $("print").textContent = "🔒 Imprimir plano";
+        $("csv").textContent = "🔒 Copiar lista (CSV)";
+      }
+    })
+    .catch(() => {});
+  $("print").onclick = () => (completo ? window.print() : pedirAssinatura());
   $("csv").onclick = async () => {
+    if (!completo) return pedirAssinatura();
     const csv = ["peça;qtd;comprimento;largura;girar", ...rows.map((r) => `${r.name};${r.quantity};${r.length};${r.width};${r.canRotate ? "sim" : "não"}`)].join("\n");
     try { await navigator.clipboard.writeText(csv); $("csv").textContent = "Copiado ✓"; } catch (e) { prompt("Copie a lista:", csv); }
     setTimeout(() => ($("csv").textContent = "Copiar lista (CSV)"), 1500);

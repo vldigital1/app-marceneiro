@@ -9,6 +9,7 @@ import { CORES, calcular, corHex, normalizar, tipoPorId, valoresPadrao, type Val
 import { DEFAULT_CAMERA, LOOKS, renderAssembled } from "@/lib/render3d";
 import { workshop } from "@/lib/workshop";
 import { UnlockBox } from "./UnlockBox";
+import { LOJA } from "@/lib/loja";
 
 type Estado = { v: Valores; cx: string; fr: string };
 
@@ -74,7 +75,8 @@ export function Configurator({ tipoId }: { tipoId: string }) {
   const [cliente, setCliente] = useState("");
   const [salvo, setSalvo] = useState(false);
   const acesso = useAcesso();
-  const bloqueado = !tipo.livre && !acesso.liberado;
+  // na versão da loja o Sob medida inteiro é para assinantes
+  const bloqueado = LOJA ? !acesso.liberado : !tipo.livre && !acesso.liberado;
 
   // reabrir um projeto salvo: #c=<estado>
   useEffect(() => {
@@ -175,7 +177,7 @@ export function Configurator({ tipoId }: { tipoId: string }) {
       </AnimatePresence>
 
       {bloqueado ? (
-        <UnlockBox titulo={`${tipo.nome} sob medida`} texto="O configurador deste móvel faz parte do app completo. Digite a senha de desbloqueio para mudar medidas, cores, portas e gerar a lista de corte." />
+        <UnlockBox titulo={`${tipo.nome} sob medida`} texto="O configurador deste móvel faz parte do app completo. Digite a senha de desbloqueio para mudar medidas, cores, portas e gerar a lista de corte." recurso="O Sob medida" />
       ) : (
         <>
           {/* MEDIDAS */}

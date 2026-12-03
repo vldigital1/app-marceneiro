@@ -9,7 +9,7 @@ import { GoogleBotao } from "./GoogleBotao";
 import { PixCard } from "./PixCard";
 
 /** Cadeado + (assinatura | login | senha | PIX). Some sozinho quando o acesso é liberado. */
-export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false }: { titulo?: string; texto?: string; dark?: boolean }) {
+export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false, recurso }: { titulo?: string; texto?: string; dark?: boolean; /** ex.: "O Sob medida" — aparece na tela de assinatura */ recurso?: string }) {
   const { desbloquear, carregando, conta, clienteGoogle, email, entrarGoogle, confirmarCompra, sair } = useAcesso();
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
@@ -94,7 +94,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false 
           <h3 className="font-display text-xl text-bark-900">{assinatura ? "Assine o App do Marceneiro" : titulo}</h3>
           <p className="mt-1 text-sm text-bark-700">
             {assinatura
-              ? `Todos os projetos, aulas, móveis sob medida e orçamentos liberados. Comece com ${TESTE_GRATIS_DIAS} dias grátis e cancele quando quiser.`
+              ? `${recurso ? `${recurso} é para assinantes. ` : ""}Assinando, você libera Sob medida, Orçamentos com retorno e pós-venda, Vitrine para conseguir clientes, Preço do MDF na sua cidade e o plano de corte completo. Comece com ${TESTE_GRATIS_DIAS} dias grátis e cancele quando quiser.`
               : LOJA
                 ? "Conteúdo exclusivo para quem tem acesso ao App do Marceneiro. Já tem acesso? Digite sua senha."
                 : (texto ?? "Digite a senha de desbloqueio que você recebeu no WhatsApp para liberar todas as aulas e todos os projetos.")}

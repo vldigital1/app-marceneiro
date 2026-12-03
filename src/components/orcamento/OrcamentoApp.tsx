@@ -9,14 +9,19 @@ import { brl, dataBR, EMPRESA_VAZIA, novoId, orc, PAGAMENTOS, soDigitos, TEMPLAT
 import { useWorkshop } from "@/lib/workshop";
 import { AssistentePerguntas, type RespostasAssistente } from "./AssistentePerguntas";
 import { A4_LARGURA, FolhaOrcamento } from "./Modelos";
+import { Acompanhamento, calcularPendencias, CertificadoModal } from "./Acompanhamento";
+import { UnlockBox } from "../UnlockBox";
+import { useAcesso } from "@/lib/acesso";
+import { LOJA } from "@/lib/loja";
 
-type Aba = "orcamentos" | "clientes" | "empresa";
+type Aba = "orcamentos" | "retornos" | "clientes" | "empresa";
 
 const STATUS: Record<Status, { nome: string; cls: string }> = {
   rascunho: { nome: "Rascunho", cls: "bg-stone-100 text-stone-600" },
   enviado: { nome: "Enviado", cls: "bg-sky-100 text-sky-700" },
   aprovado: { nome: "Aprovado", cls: "bg-emerald-100 text-emerald-700" },
   recusado: { nome: "Recusado", cls: "bg-rose-100 text-rose-700" },
+  entregue: { nome: "Entregue", cls: "bg-teal-100 text-teal-700" },
 };
 
 const CORES_MARCA = ["#475569", "#24180f", "#111827", "#b97f35", "#9a6528", "#2563eb", "#0f766e", "#16a34a", "#dc2626", "#ea580c"];
@@ -123,6 +128,8 @@ function EmpresaForm({ empresa, aoSalvar }: { empresa: Empresa; aoSalvar?: () =>
             ["documento", "CNPJ ou CPF (opcional)", ""],
             ["instagram", "Instagram (opcional)", "@suamarcenaria"],
             ["pix", "Sua chave PIX para receber (opcional)", ""],
+            ["garantia", "Garantia dos móveis", "Ex.: 1 ano"],
+            ["linkAvaliacao", "Link de avaliação no Google (opcional)", "https://g.page/r/..."],
           ] as const
         ).map(([k, l, ph]) => (
           <div key={k}>
@@ -257,6 +264,7 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
   const [gerando, setGerando] = useState<"" | "pdf" | "png" | "share">("");
   const [aviso, setAviso] = useState("");
   const [verSobMedida, setVerSobMedida] = useState(false);
+  const [certificado, setCertificado] = useState(false);
   const folha = useRef<HTMLDivElement>(null);
   const caixaPrevia = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(0.45);
@@ -621,6 +629,32 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
         </div>
       </div>
 
+      {/* PÓS-VENDA */}
+      {(o.status === "aprovado" || o.status === "entregue") && (
+        <div className={cartao}>
+          <Titulo n={6} t="Entrega e pós-venda" sub="Garantia, avaliação no Google e indicação" />
+          {o.status === "aprovado" ? (
+            <button type="button" onClick={() => up({ status: "entregue", entregueEm: new Date().toISOString() })} className="w-full rounded-2xl bg-teal-600 px-4 py-3.5 font-semibold text-white">
+              Marcar como entregue
+            </button>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label className={rotulo} htmlFor="entrega">
+                  Data da entrega
+                </label>
+                <input id="entrega" type="date" className={campo} value={(o.entregueEm ?? new Date().toISOString()).slice(0, 10)} onChange={(e) => e.target.value && up({ entregueEm: new Date(`${e.target.value}T12:00:00`).toISOString() })} />
+              </div>
+              <button type="button" onClick={() => setCertificado(true)} className="w-full rounded-2xl bg-bark-900 px-4 py-3.5 font-semibold text-white">
+                Gerar certificado de garantia
+              </button>
+              <p className="text-xs text-bark-500">Os pedidos de avaliação e indicação, e a regulagem de 6 meses, aparecem na aba Retornos.</p>
+            </div>
+          )}
+        </div>
+      )}
+      <AnimatePresence>{certificado && <CertificadoModal o={o} empresa={empresa} aoFechar={() => setCertificado(false)} />}</AnimatePresence>
+
       {/* PRÉVIA */}
       <div className={cartao}>
         <Titulo n={5} t="Prévia e envio" />
@@ -651,7 +685,27 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
 
 // ───────────────────────────── Página ─────────────────────────────
 export function OrcamentoApp() {
+  const acesso = useAcesso();
+  // na versão da loja o Orçamento é para assinantes
+  if (LOJA && !acesso.liberado)
+    return (
+      <div className="container-page max-w-3xl py-6">
+        <p className="text-xs font-bold tracking-[0.2em] text-wood-600 uppercase">Orçamentos</p>
+        <h1 className="mt-1 text-3xl text-bark-900 sm:text-4xl">Orçamento profissional em 1 minuto</h1>
+        <ul className="mt-4 mb-6 space-y-1.5 text-bark-700">
+          {["Orçamento com a sua logo em 6 modelos, em PDF ou imagem", "Mensagens prontas para cobrar o cliente que não respondeu", "Pós-venda: avaliação no Google, indicação e regulagem de 6 meses", "Certificado de garantia com a sua marca"].map((t) => (
+            <li key={t}>✓ {t}</li>
+          ))}
+        </ul>
+        {acesso.carregando ? <div className="h-40 animate-pulse rounded-2xl bg-wood-100" /> : <UnlockBox titulo="Orçamentos" recurso="O Orçamento" />}
+      </div>
+    );
+  return <OrcamentoTela />;
+}
+
+function OrcamentoTela() {
   const { empresa, clientes, orcamentos } = useOrcamentos();
+  const pendencias = useMemo(() => calcularPendencias(orcamentos, clientes).length, [orcamentos, clientes]);
   const [aba, setAba] = useState<Aba>("orcamentos");
   const [aberto, setAberto] = useState<Orcamento | null>(null);
   const [busca, setBusca] = useState("");
@@ -662,7 +716,7 @@ export function OrcamentoApp() {
     [orcamentos, busca, filtro],
   );
   const resumo = useMemo(() => {
-    const aprovados = orcamentos.filter((o) => o.status === "aprovado");
+    const aprovados = orcamentos.filter((o) => o.status === "aprovado" || o.status === "entregue");
     return { total: orcamentos.length, aprovados: aprovados.length, valor: aprovados.reduce((s, o) => s + totais(o).total, 0) };
   }, [orcamentos]);
 
@@ -711,12 +765,14 @@ export function OrcamentoApp() {
               {(
                 [
                   ["orcamentos", "Orçamentos"],
+                  ["retornos", "Retornos"],
                   ["clientes", "Clientes"],
-                  ["empresa", "Minha marcenaria"],
+                  ["empresa", "Marcenaria"],
                 ] as const
               ).map(([id, nome]) => (
-                <button key={id} type="button" onClick={() => setAba(id)} className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${aba === id ? "bg-bark-900 text-white" : "text-bark-600"}`}>
+                <button key={id} type="button" onClick={() => setAba(id)} className={`relative flex-1 rounded-xl px-1 py-2.5 text-[13px] font-semibold transition-colors sm:text-sm ${aba === id ? "bg-bark-900 text-white" : "text-bark-600"}`}>
                   {nome}
+                  {id === "retornos" && pendencias > 0 && <span className="absolute -top-1.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#25D366] px-1 text-[11px] font-bold text-white">{pendencias}</span>}
                 </button>
               ))}
             </div>
@@ -725,7 +781,7 @@ export function OrcamentoApp() {
               <div className="space-y-3">
                 <input className={campo} placeholder="Buscar por cliente ou projeto" value={busca} onChange={(e) => setBusca(e.target.value)} />
                 <div className="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none]">
-                  {(["todos", "rascunho", "enviado", "aprovado", "recusado"] as const).map((s) => (
+                  {(["todos", "rascunho", "enviado", "aprovado", "entregue", "recusado"] as const).map((s) => (
                     <button key={s} type="button" onClick={() => setFiltro(s)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${filtro === s ? "bg-bark-900 text-white" : "bg-white text-bark-600 ring-1 ring-bark-900/10"}`}>
                       {s === "todos" ? "Todos" : STATUS[s].nome}
                     </button>
@@ -770,6 +826,7 @@ export function OrcamentoApp() {
                 ))}
               </div>
             )}
+            {aba === "retornos" && <Acompanhamento orcamentos={orcamentos} clientes={clientes} empresa={{ ...EMPRESA_VAZIA, ...empresa }} aoAbrir={(o) => setAberto(o)} />}
             {aba === "clientes" && <Clientes clientes={clientes} orcamentos={orcamentos} aoNovoOrcamento={novo} />}
             {aba === "empresa" && <EmpresaForm empresa={{ ...EMPRESA_VAZIA, ...empresa }} />}
             <p className="mt-6 text-center text-xs text-bark-500">Seus clientes e orçamentos ficam salvos neste aparelho.</p>

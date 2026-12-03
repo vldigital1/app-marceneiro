@@ -6,11 +6,14 @@ import type { ModuloResumo } from "@/content/curso";
 import { useAcesso } from "@/lib/acesso";
 import { hoje, placar, resumo, usePlacar } from "@/lib/pontos";
 import { ProgressBar } from "./ProgressBar";
+import { LOJA } from "@/lib/loja";
 
 export function AulasHome({ modulos }: { modulos: ModuloResumo[] }) {
   const p = usePlacar();
   const r = resumo(p);
-  const { liberado } = useAcesso();
+  const acesso = useAcesso();
+  // na versão da loja as aulas são grátis
+  const liberado = acesso.liberado || LOJA;
   const totalPerguntas = modulos.reduce((s, m) => s + m.topicos.reduce((t, x) => t + x.perguntas.length, 0), 0);
   // últimos 7 dias de estudo
   const dias = Array.from({ length: 7 }, (_, i) => {

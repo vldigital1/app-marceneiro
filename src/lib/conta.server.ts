@@ -42,7 +42,8 @@ export const contaAtiva = () => Boolean(CLIENT_ID) && (Boolean(REDIS_URL && REDI
 export const clienteGoogle = () => CLIENT_ID;
 
 // ───────────────────────── armazenamento (Redis REST; na máquina local, memória) ─────────────────────────
-const mem = new Map<string, Map<string, string>>();
+// (global: a API e as páginas do servidor são pacotes separados e precisam ver os mesmos dados no teste local)
+const mem: Map<string, Map<string, string>> = ((globalThis as { __amcMem?: Map<string, Map<string, string>> }).__amcMem ??= new Map());
 
 async function redis(cmd: (string | number)[]): Promise<unknown> {
   const r = await fetch(REDIS_URL, { method: "POST", headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify(cmd), cache: "no-store" });
@@ -52,19 +53,19 @@ async function redis(cmd: (string | number)[]): Promise<unknown> {
 }
 const usaRedis = () => Boolean(REDIS_URL && REDIS_TOKEN);
 
-async function hget(k: string, f: string): Promise<string | null> {
+export async function hget(k: string, f: string): Promise<string | null> {
   if (usaRedis()) return ((await redis(["HGET", k, f])) as string | null) ?? null;
   return mem.get(k)?.get(f) ?? null;
 }
-async function hset(k: string, f: string, v: string) {
+export async function hset(k: string, f: string, v: string) {
   if (usaRedis()) await redis(["HSET", k, f, v]);
   else (mem.get(k) ?? mem.set(k, new Map()).get(k)!).set(f, v);
 }
-async function hdel(k: string, f: string) {
+export async function hdel(k: string, f: string) {
   if (usaRedis()) await redis(["HDEL", k, f]);
   else mem.get(k)?.delete(f);
 }
-async function hgetall(k: string): Promise<Record<string, string>> {
+export async function hgetall(k: string): Promise<Record<string, string>> {
   if (usaRedis()) {
     const arr = ((await redis(["HGETALL", k])) as string[] | null) ?? [];
     const o: Record<string, string> = {};

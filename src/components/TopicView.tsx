@@ -8,6 +8,7 @@ import { buscarBloqueado, useAcesso } from "@/lib/acesso";
 import { placar, resumo, usePlacar } from "@/lib/pontos";
 import { IconeTile } from "./Icone";
 import { UnlockBox } from "./UnlockBox";
+import { LOJA } from "@/lib/loja";
 
 export type TopicNav = {
   moduloId: string;
@@ -135,7 +136,7 @@ export function TopicView({ nav, topico, bloqueadoId }: { nav: TopicNav; topico?
   const r = resumo(p);
 
   useEffect(() => {
-    if (topico || !bloqueadoId || !acesso.liberado) return;
+    if (topico || !bloqueadoId || !(acesso.liberado || LOJA)) return;
     let vivo = true;
     void buscarBloqueado<Topico>("aula", bloqueadoId).then((t) => {
       if (!vivo) return;
@@ -187,7 +188,7 @@ export function TopicView({ nav, topico, bloqueadoId }: { nav: TopicNav; topico?
             <Quiz key={q.id} q={q} />
           ))}
         </>
-      ) : acesso.carregando ? (
+      ) : (acesso.carregando || LOJA) && !falhou ? (
         <div className="app-card h-64 animate-pulse" />
       ) : falhou ? (
         <div className="app-card p-5 text-bark-700">Não foi possível carregar esta aula. Verifique sua internet e recarregue a página.</div>

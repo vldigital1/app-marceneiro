@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { withBase } from "@/lib/base";
 import { LOJA } from "@/lib/loja";
-import { LANCAMENTO, LINK_PLAY } from "@/lib/loja";
+import { LINK_PLAY } from "@/lib/loja";
+import { useConfigApp } from "@/lib/config-cliente";
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const ICONES: Record<string, React.ReactNode> = {
@@ -61,23 +62,32 @@ const TABS = [
 // versão da loja: sem vídeos, com Orçamento no menu de baixo
 const TABS_LOJA = [TABS[0], TABS[1], { href: "/orcamento", label: "Orçamento", icone: "orcamento" }, TABS[2]];
 
-const MAIS = [
+type ItemMais = { href: string; label: string; plain?: boolean; destaque?: boolean };
+const maisItens = (lancamento: boolean): ItemMais[] => [
   { href: "/", label: "Início" },
   ...(LOJA ? [] : [{ href: "/orcamento/", label: "Orçamento" }]),
   { href: "/plano-de-corte/", label: "Plano de corte", plain: true },
+  ...(LOJA
+    ? [
+        { href: "/vitrine/", label: "Minha vitrine" },
+        { href: "/precos-mdf/", label: "Preço do MDF" },
+      ]
+    : []),
   { href: "/membro/", label: "Minha oficina" },
   { href: "/blog/", label: "Dicas e técnicas" },
   { href: "/privacidade/", label: "Privacidade" },
-  LANCAMENTO
+  lancamento
     ? { href: LINK_PLAY, label: "Avaliar o app na Play Store", destaque: true, plain: true }
     : LOJA
-      ? { href: "/membro/", label: "Já tenho acesso", destaque: true }
+      ? { href: "/membro/", label: "Assinar / entrar", destaque: true }
       : { href: "/oferta/#pix", label: "Desbloquear tudo", destaque: true },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
   const [aberto, setAberto] = useState(false);
+  const { lancamento } = useConfigApp();
+  const MAIS = maisItens(lancamento);
   useEffect(() => {
     setAberto(false);
   }, [pathname]);

@@ -60,6 +60,13 @@ export default function PrivacidadePage() {
           conteúdo e nunca são vendidos ou compartilhados com terceiros para publicidade.
         </p>
 
+        <h3>Vitrine e preço do MDF</h3>
+        <p>
+          Se você publicar uma <strong>vitrine</strong>, os dados que você colocar nela (nome da marcenaria, cidade, WhatsApp, Instagram, texto e fotos dos trabalhos) ficam{" "}
+          <strong>públicos</strong> na internet, para clientes encontrarem você. Você pode alterar ou apagar a vitrine quando quiser. Ao <strong>informar o preço do MDF</strong>, guardamos a
+          cidade, a loja, o tipo de chapa, o preço e o seu e-mail (para evitar informes falsos); para os outros usuários aparecem só as médias e os nomes das lojas, nunca o seu e-mail.
+        </p>
+
         <h2>6. Hospedagem e segurança</h2>
         <p>
           O app é hospedado por provedores de nuvem que, como qualquer servidor da internet, registram dados técnicos das conexões (como endereço IP, data e hora e tipo de

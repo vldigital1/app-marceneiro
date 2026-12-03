@@ -7,6 +7,7 @@ import { withBase } from "@/lib/base";
 import { GRAIN_LABEL, mmToCm } from "@/lib/taxonomy";
 import { FavoriteButton, StartButton } from "./ProjectActions";
 import { UnlockBox } from "./UnlockBox";
+import { LOJA } from "@/lib/loja";
 
 const SECTIONS = [
   ["ficha", "Ficha técnica"],
@@ -235,13 +236,15 @@ export function LockedProject({ slug }: { slug: string }) {
   const [p, setP] = useState<Project | null>(null);
   const [falhou, setFalhou] = useState(false);
 
+  // na versão da loja o catálogo inteiro é grátis
+  const livre = acesso.liberado || LOJA;
   useEffect(() => {
-    if (!acesso.liberado || p) return;
+    if (!livre || p) return;
     void buscarBloqueado<Project>("projeto", slug).then((r) => (r ? setP(r) : setFalhou(true)));
-  }, [acesso.liberado, slug, p]);
+  }, [livre, slug, p]);
 
   if (p) return <ProjectFull p={p} />;
-  if (acesso.carregando || (acesso.liberado && !falhou)) return <div className="mt-10 h-72 animate-pulse rounded-xl bg-wood-100" />;
+  if ((acesso.carregando && !LOJA) || (livre && !falhou)) return <div className="mt-10 h-72 animate-pulse rounded-xl bg-wood-100" />;
   if (falhou) return <p className="mt-10 rounded-xl bg-wood-100 p-5">Não foi possível carregar o projeto. Verifique sua internet e recarregue a página.</p>;
   return (
     <div className="mt-10 max-w-2xl">

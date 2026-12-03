@@ -28,7 +28,7 @@ const seguranca = [
 const nextConfig: NextConfig = {
   ...(vercel
     ? {
-        pageExtensions: ["tsx", "ts", "vercel.ts"],
+        pageExtensions: ["tsx", "ts", "vercel.ts", "vercel.tsx"],
         outputFileTracingIncludes: { "/api/[nome]": ["./dados-protegidos/**/*"] },
         headers: async () => [{ source: "/:path*", headers: seguranca }],
       }

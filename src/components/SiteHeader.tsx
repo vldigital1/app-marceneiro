@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { withBase } from "@/lib/base";
 import { Logo } from "./Logo";
 import { LOJA } from "@/lib/loja";
-import { LANCAMENTO, LINK_PLAY } from "@/lib/loja";
+import { LINK_PLAY } from "@/lib/loja";
+import { useConfigApp } from "@/lib/config-cliente";
+import { useAcesso } from "@/lib/acesso";
 
 // "Plano de corte" é uma página independente (standalone/plano-de-corte/index.html), por isso <a> comum
 const NAV = [
@@ -21,6 +23,8 @@ const NAV = [
 export function SiteHeader() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const { lancamento } = useConfigApp();
+  const { liberado } = useAcesso();
 
   return (
     <header className="wood-grain sticky top-0 z-40 border-b border-black/30 text-wood-50">
@@ -52,13 +56,13 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        {LANCAMENTO ? (
+        {lancamento ? (
           <a href={LINK_PLAY} target="_blank" rel="noopener noreferrer" className="rounded-full bg-wood-400 px-4 py-2 text-sm font-semibold text-bark-950 md:hidden">
             Avaliar
           </a>
         ) : (
           <Link href={LOJA ? "/membro/" : "/oferta/#pix"} className="rounded-full bg-wood-400 px-4 py-2 text-sm font-semibold text-bark-950 md:hidden">
-            {LOJA ? "Entrar" : "Desbloquear"}
+            {LOJA ? (liberado ? "Minha conta" : "Assinar") : "Desbloquear"}
           </Link>
         )}
       </div>

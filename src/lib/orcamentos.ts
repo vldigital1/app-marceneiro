@@ -14,13 +14,18 @@ export type Empresa = {
   pix: string;
   logo: string; // data URL (PNG) já reduzida
   cor: string; // cor da marca
+  linkAvaliacao: string; // link para o cliente avaliar no Google
+  garantia: string; // ex.: "1 ano"
 };
 
-export type Cliente = { id: string; nome: string; telefone: string; email: string; endereco: string; criadoEm: string };
+/** Mensagens já mandadas (retorno, avaliação, indicação, regulagem…), para o app não repetir o lembrete. */
+export type Contato = { tipo: "retorno" | "contato" | "avaliacao" | "indicacao" | "regulagem" | "dispensado"; em: string };
+
+export type Cliente = { id: string; nome: string; telefone: string; email: string; endereco: string; criadoEm: string; contatos?: Contato[] };
 
 export type Item = { id: string; descricao: string; detalhes: string; quantidade: number; unidade: string; valorUnitario: number };
 
-export type Status = "rascunho" | "enviado" | "aprovado" | "recusado";
+export type Status = "rascunho" | "enviado" | "aprovado" | "recusado" | "entregue";
 
 export type Orcamento = {
   id: string;
@@ -39,6 +44,9 @@ export type Orcamento = {
   observacoes: string;
   template: TemplateId;
   status: Status;
+  enviadoEm?: string;
+  entregueEm?: string;
+  contatos?: Contato[];
 };
 
 export const TEMPLATES = [
@@ -56,7 +64,7 @@ export const PAGAMENTOS = ["50% de entrada e 50% na entrega", "À vista no PIX",
 type Estado = { empresa: Empresa; clientes: Cliente[]; orcamentos: Orcamento[]; proximo: number };
 
 const KEY = "amc-orcamentos-v1";
-export const EMPRESA_VAZIA: Empresa = { nome: "", responsavel: "", telefone: "", email: "", cidade: "", documento: "", instagram: "", pix: "", logo: "", cor: "#475569" };
+export const EMPRESA_VAZIA: Empresa = { nome: "", responsavel: "", telefone: "", email: "", cidade: "", documento: "", instagram: "", pix: "", logo: "", cor: "#475569", linkAvaliacao: "", garantia: "1 ano" };
 const VAZIO: Estado = { empresa: EMPRESA_VAZIA, clientes: [], orcamentos: [], proximo: 1 };
 
 let snap: Estado = VAZIO;
@@ -110,7 +118,7 @@ export const orc = {
   },
   salvarCliente(c: Omit<Cliente, "id" | "criadoEm"> & { id?: string }): Cliente {
     const existente = c.id ? snap.clientes.find((x) => x.id === c.id) : undefined;
-    const cli: Cliente = { id: existente?.id ?? novoId(), criadoEm: existente?.criadoEm ?? new Date().toISOString(), nome: c.nome.trim(), telefone: c.telefone.trim(), email: c.email.trim(), endereco: c.endereco.trim() };
+    const cli: Cliente = { id: existente?.id ?? novoId(), criadoEm: existente?.criadoEm ?? new Date().toISOString(), nome: c.nome.trim(), telefone: c.telefone.trim(), email: c.email.trim(), endereco: c.endereco.trim(), contatos: existente?.contatos };
     gravar({ ...snap, clientes: existente ? snap.clientes.map((x) => (x.id === cli.id ? cli : x)) : [cli, ...snap.clientes] });
     return cli;
   },
@@ -140,7 +148,16 @@ export const orc = {
   },
   salvar(o: Orcamento) {
     const existe = snap.orcamentos.some((x) => x.id === o.id);
-    const item = { ...o, atualizadoEm: new Date().toISOString() };
+    const agora = new Date().toISOString();
+    const antes = snap.orcamentos.find((x) => x.id === o.id);
+    const item: Orcamento = {
+      ...o,
+      // o que foi registrado fora do editor (mensagens mandadas) não se perde
+      contatos: o.contatos && antes?.contatos && antes.contatos.length > o.contatos.length ? antes.contatos : (o.contatos ?? antes?.contatos),
+      atualizadoEm: agora,
+      enviadoEm: o.enviadoEm ?? antes?.enviadoEm ?? (o.status !== "rascunho" ? agora : undefined),
+      entregueEm: o.entregueEm ?? antes?.entregueEm ?? (o.status === "entregue" ? agora : undefined),
+    };
     gravar({
       ...snap,
       orcamentos: existe ? snap.orcamentos.map((x) => (x.id === o.id ? item : x)) : [item, ...snap.orcamentos],
@@ -150,9 +167,22 @@ export const orc = {
   remover(id: string) {
     gravar({ ...snap, orcamentos: snap.orcamentos.filter((x) => x.id !== id) });
   },
+  /** Anota que uma mensagem foi mandada (some da lista de retornos). */
+  registrar(alvo: { orcamentoId?: string; clienteId?: string }, tipo: Contato["tipo"]) {
+    const c: Contato = { tipo, em: new Date().toISOString() };
+    gravar({
+      ...snap,
+      orcamentos: alvo.orcamentoId ? snap.orcamentos.map((x) => (x.id === alvo.orcamentoId ? { ...x, contatos: [...(x.contatos ?? []), c] } : x)) : snap.orcamentos,
+      clientes: alvo.clienteId ? snap.clientes.map((x) => (x.id === alvo.clienteId ? { ...x, contatos: [...(x.contatos ?? []), c] } : x)) : snap.clientes,
+    });
+  },
+  mudarStatus(id: string, status: Status) {
+    const o = snap.orcamentos.find((x) => x.id === id);
+    if (o) orc.salvar({ ...o, status, entregueEm: status === "entregue" ? (o.entregueEm ?? new Date().toISOString()) : o.entregueEm });
+  },
   duplicar(o: Orcamento): Orcamento {
     const agora = new Date().toISOString();
-    return { ...o, id: novoId(), numero: snap.proximo, criadoEm: agora, atualizadoEm: agora, status: "rascunho", itens: o.itens.map((i) => ({ ...i, id: novoId() })) };
+    return { ...o, id: novoId(), numero: snap.proximo, criadoEm: agora, atualizadoEm: agora, status: "rascunho", enviadoEm: undefined, entregueEm: undefined, contatos: [], itens: o.itens.map((i) => ({ ...i, id: novoId() })) };
   },
 };
 
@@ -171,3 +201,8 @@ export const somaDias = (iso: string, dias: number) => {
   return d.toISOString();
 };
 export const soDigitos = (s: string) => s.replace(/\D/g, "");
+
+export const whatsLink = (telefone: string, texto: string) => {
+  const t = soDigitos(telefone);
+  return `https://wa.me/${t ? (t.length <= 11 ? `55${t}` : t) : ""}?text=${encodeURIComponent(texto)}`;
+};

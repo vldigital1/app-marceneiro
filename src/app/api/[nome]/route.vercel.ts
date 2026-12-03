@@ -8,6 +8,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { adminMdf, adminVitrines, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
 import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, listarTudo, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
@@ -46,8 +47,9 @@ function cookie(valor: string, maxAge: number) {
   return `${COOKIE}=${valor}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-// Lançamento na loja: tudo aberto para todos (NEXT_PUBLIC_LOJA=1 + NEXT_PUBLIC_LANCAMENTO=1)
-const LANCAMENTO = process.env.NEXT_PUBLIC_LOJA === "1" && process.env.NEXT_PUBLIC_LANCAMENTO === "1";
+// Versão da loja: catálogo de projetos e aulas são grátis para todos; o resto é para assinantes.
+// Lançamento (tudo liberado): NEXT_PUBLIC_LANCAMENTO=1 ou a chave do painel /admin/.
+const LOJA = process.env.NEXT_PUBLIC_LOJA === "1";
 
 /** Desbloqueio pela senha antiga (PIX). */
 function porSenha(req: Request) {
@@ -67,7 +69,7 @@ type Situacao = { liberado: boolean; motivo?: "lancamento" | "senha" | "cortesia
 
 async function situacao(req: Request): Promise<Situacao> {
   const email = emailDaSessao(req);
-  if (LANCAMENTO) return { liberado: true, motivo: "lancamento", email };
+  if (await lancamentoAtivo()) return { liberado: true, motivo: "lancamento", email };
   if (porSenha(req)) return { liberado: true, motivo: "senha", email };
   if (email && contaAtiva()) {
     const a = await acessoDoEmail(email);
@@ -102,7 +104,60 @@ async function tratar(req: Request, nome: string) {
 
   if (nome === "status.php") {
     const s = await situacao(req);
-    return json({ ...s, conta: contaAtiva(), clienteGoogle: contaAtiva() ? clienteGoogle() : "", admin: ehAdmin(s.email) });
+    return json({ ...s, loja: LOJA, conta: contaAtiva(), clienteGoogle: contaAtiva() ? clienteGoogle() : "", admin: ehAdmin(s.email) });
+  }
+
+  // ── configurações públicas (aviso, lançamento, mensagens prontas) ──
+  if (nome === "config.php") {
+    const c = await lerConfig();
+    return json({ aviso: c.aviso, lancamento: await lancamentoAtivo(), mensagens: c.mensagens, produtosMdf: c.produtosMdf });
+  }
+
+  // ── fotos da vitrine (públicas; o id é aleatório e nunca muda) ──
+  if (nome === "foto.php") {
+    const f = await lerFoto(url.searchParams.get("id") ?? "");
+    if (!f) return new Response(null, { status: 404 });
+    return new Response(new Uint8Array(f.dados), { headers: { "Content-Type": f.tipo, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } });
+  }
+
+  // ── vitrine do marceneiro ──
+  if (nome === "vitrine.php") {
+    if (req.method === "GET") {
+      if (url.searchParams.get("lista")) return json({ ok: true, vitrines: await listarVitrines({ uf: url.searchParams.get("uf") ?? "", cidade: url.searchParams.get("cidade") ?? "" }) });
+      if (url.searchParams.get("minha")) {
+        const email = emailDaSessao(req);
+        if (!email) return json({ ok: false, erro: "Entre com sua conta Google." }, 401);
+        const v = await minhaVitrine(email);
+        return json({ ok: true, vitrine: v ? { ...v, email: undefined } : null });
+      }
+      const v = await vitrinePorSlug(url.searchParams.get("m") ?? "");
+      return v ? json({ ok: true, vitrine: v }) : json({ ok: false, erro: "Vitrine não encontrada." }, 404);
+    }
+    const s = await situacao(req);
+    if (!s.email) return json({ ok: false, erro: "Entre com sua conta Google para publicar a vitrine." }, 401);
+    if (!s.liberado) return json({ ok: false, erro: "A vitrine é para assinantes do App do Marceneiro." }, 403);
+    const r = await salvarVitrine(s.email, await corpo(req));
+    return json(r, r.ok ? 200 : 400);
+  }
+
+  // ── preço do MDF ──
+  if (nome === "mdf.php") {
+    const acao = url.searchParams.get("acao") ?? "";
+    const uf = url.searchParams.get("uf") ?? "";
+    const cidade = url.searchParams.get("cidade") ?? "";
+    if (req.method === "GET" && acao === "cidades") return json({ ok: true, cidades: await cidadesMdf() });
+    if (req.method === "GET" && acao === "lojas") return json({ ok: true, lojas: await lojasDaCidade(uf, cidade) });
+    if (req.method === "GET" && acao === "resumo") {
+      if (!(await liberado(req))) return json({ ok: false, erro: "O preço do MDF da sua cidade é para assinantes." }, 403);
+      return json({ ok: true, ...(await resumoMdf(uf, cidade)) });
+    }
+    if (req.method === "POST") {
+      const email = emailDaSessao(req);
+      if (!email) return json({ ok: false, erro: "Entre com sua conta Google para informar preços." }, 401);
+      const r = await informarPreco(email, await corpo(req));
+      return json(r, r.ok ? 200 : 400);
+    }
+    return json({ ok: false, erro: "Pedido inválido." }, 400);
   }
   if (nome === "sair.php") return json({ ok: true }, 200, [cookie("", 0), cookieSairConta()]);
 
@@ -115,7 +170,7 @@ async function tratar(req: Request, nome: string) {
     if (!email) return json({ ok: false, erro: "Não consegui confirmar sua conta Google. Tente de novo." }, 401);
     const cabecalhos = [cookieSessao(email)];
     const a = await acessoDoEmail(email);
-    return json({ ok: true, email, liberado: LANCAMENTO || a.liberado, motivo: a.motivo, ate: a.ate ?? null, admin: ehAdmin(email) }, 200, cabecalhos);
+    return json({ ok: true, email, liberado: (await lancamentoAtivo()) || a.liberado, motivo: a.motivo, ate: a.ate ?? null, admin: ehAdmin(email) }, 200, cabecalhos);
   }
 
   // ── assinatura da Google Play ──
@@ -133,7 +188,32 @@ async function tratar(req: Request, nome: string) {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
     const email = emailDaSessao(req);
     if (!ehAdmin(email)) return json({ ok: false, erro: "Sem permissão." }, 403);
-    const b = await corpo<{ acao: string; emails: string; email: string; nota: string; dias: number | string }>(req);
+    const b = await corpo<{ acao: string; emails: string; email: string; nota: string; dias: number | string; config: object; id: string; preco: number; loja: object; slug: string; oculta: boolean; destaque: boolean }>(req);
+    if (b.acao === "config") return json({ ok: true, config: await lerConfig() });
+    if (b.acao === "config-salvar") return json({ ok: true, config: await salvarConfig((b.config ?? {}) as object) });
+    if (b.acao === "mdf") return json({ ok: true, ...(await adminMdf()) });
+    if (b.acao === "mdf-apagar") {
+      await apagarInforme(String(b.id ?? ""));
+      return json({ ok: true, ...(await adminMdf()) });
+    }
+    if (b.acao === "mdf-corrigir") {
+      await corrigirInforme(String(b.id ?? ""), Number(b.preco));
+      return json({ ok: true, ...(await adminMdf()) });
+    }
+    if (b.acao === "loja-salvar") {
+      const r = await salvarLoja((b.loja ?? {}) as object);
+      return json({ ...r, ...(await adminMdf()) }, r.ok ? 200 : 400);
+    }
+    if (b.acao === "loja-apagar") {
+      await apagarLoja(String(b.id ?? ""));
+      return json({ ok: true, ...(await adminMdf()) });
+    }
+    if (b.acao === "vitrines") return json({ ok: true, vitrines: await adminVitrines() });
+    if (b.acao === "vitrine-marcar" || b.acao === "vitrine-apagar") {
+      if (b.acao === "vitrine-apagar") await apagarVitrine(String(b.slug ?? ""));
+      else await marcarVitrine(String(b.slug ?? ""), { oculta: b.oculta, destaque: b.destaque });
+      return json({ ok: true, vitrines: await adminVitrines() });
+    }
     if (b.acao === "dar") {
       const lista = String(b.emails ?? "").split(/[\s,;]+/).filter(Boolean);
       const dias = Number(b.dias);
@@ -171,7 +251,8 @@ async function tratar(req: Request, nome: string) {
     const tipo = url.searchParams.get("tipo") ?? "";
     const id = url.searchParams.get("id") ?? "";
     if (!["projeto", "aula", "video"].includes(tipo) || !idOk(id)) return json({ erro: "Pedido inválido." }, 400);
-    if (!(await liberado(req))) return json({ erro: "Conteúdo bloqueado." }, 401);
+    // na loja, projetos e aulas são grátis
+    if (!(LOJA && tipo !== "video") && !(await liberado(req))) return json({ erro: "Conteúdo bloqueado." }, 401);
     const f = join(DADOS, tipo, `${id}.json`);
     if (!existsSync(f)) return json({ erro: "Não encontrado." }, 404);
     return new Response(readFileSync(f), { headers: { ...HEAD, "Content-Type": "application/json; charset=utf-8" } });
@@ -182,7 +263,7 @@ async function tratar(req: Request, nome: string) {
     const id = url.searchParams.get("id") ?? "";
     const v = url.searchParams.get("v") ?? "";
     if (!idOk(id) || !["pdf", "render"].includes(tipo) || (tipo === "render" && !["explodida", "vistas"].includes(v))) return new Response(null, { status: 400 });
-    if (!(await liberado(req))) return new Response("Conteúdo bloqueado. Entre na sua conta ou digite a senha de desbloqueio no app.", { status: 401, headers: { ...HEAD, "Content-Type": "text/plain; charset=utf-8" } });
+    if (!LOJA && !(await liberado(req))) return new Response("Conteúdo bloqueado. Entre na sua conta ou digite a senha de desbloqueio no app.", { status: 401, headers: { ...HEAD, "Content-Type": "text/plain; charset=utf-8" } });
     const f = tipo === "pdf" ? join(DADOS, "pdf", `${id}.pdf`) : join(DADOS, "render", id, `${v}.svg`);
     if (!existsSync(f)) return new Response(null, { status: 404 });
     return new Response(readFileSync(f), {
