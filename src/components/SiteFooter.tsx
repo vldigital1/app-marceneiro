@@ -32,6 +32,12 @@ export function SiteFooter() {
             <li>
               <a href={withBase("/plano-de-corte/")} className="hover:text-wood-50">Plano de corte (otimizador de chapa)</a>
             </li>
+<li>
+              <a href={withBase("/vitrine/")} className="hover:text-wood-50">Vitrine do marceneiro</a>
+            </li>
+<li>
+              <a href={withBase("/precos-mdf/")} className="hover:text-wood-50">Preço do MDF na sua cidade</a>
+            </li>
             <li>
               <Link href="/blog" className="hover:text-wood-50">Blog de técnicas</Link>
             </li>

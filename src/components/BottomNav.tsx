@@ -67,12 +67,9 @@ const maisItens = (lancamento: boolean): ItemMais[] => [
   { href: "/", label: "Início" },
   ...(LOJA ? [] : [{ href: "/orcamento/", label: "Orçamento" }]),
   { href: "/plano-de-corte/", label: "Plano de corte", plain: true },
-  ...(LOJA
-    ? [
-        { href: "/vitrine/", label: "Minha vitrine" },
-        { href: "/precos-mdf/", label: "Preço do MDF" },
-      ]
-    : []),
+  { href: "/vitrine/", label: "🆕 Minha vitrine" },
+  { href: "/precos-mdf/", label: "🆕 Preço do MDF" },
+  ...(LOJA ? [{ href: "/orcamento/", label: "🆕 Retornos e pós-venda" }] : []),
   { href: "/membro/", label: "Minha oficina" },
   { href: "/blog/", label: "Dicas e técnicas" },
   { href: "/privacidade/", label: "Privacidade" },

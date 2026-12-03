@@ -110,6 +110,29 @@ export default function Home() {
         </div>
       </section>
 
+      {/* NOVIDADES: ferramentas para conseguir e fechar mais serviços */}
+      <section className="container-page pt-12">
+        <p className="app-kicker">🆕 Novidades</p>
+        <h2 className="mt-1 text-3xl text-bark-900 sm:text-4xl">Consiga mais clientes e feche mais serviços</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: "/orcamento/", icone: "💬", titulo: "Retorno do orçamento", texto: "O app avisa quem não respondeu e já deixa a mensagem pronta para o WhatsApp." },
+            { href: "/orcamento/", icone: "🛡️", titulo: "Pós-venda e garantia", texto: "Certificado de garantia com a sua logo, pedido de avaliação no Google e indicação." },
+            { href: "/vitrine/", icone: "🖼️", titulo: "Sua vitrine", texto: "Página com fotos dos seus trabalhos e botão para o cliente pedir orçamento." },
+            { href: "/precos-mdf/", icone: "📊", titulo: "Preço do MDF", texto: "Quanto está a chapa na sua cidade, a loja mais barata e aviso de reajuste." },
+          ].map((c) => (
+            <Link key={c.titulo} href={c.href} className="app-card group p-5 transition-transform hover:-translate-y-1">
+              <span className="text-3xl" aria-hidden>
+                {c.icone}
+              </span>
+              <h3 className="app-title mt-2 text-xl text-bark-900">{c.titulo}</h3>
+              <p className="mt-1 text-sm text-bark-700">{c.texto}</p>
+              <span className="mt-3 inline-block text-sm font-semibold text-wood-600 group-hover:underline">Abrir →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* DESTAQUES */}
       <section className="container-page py-16">
         <div className="mb-8 flex items-end justify-between gap-4">

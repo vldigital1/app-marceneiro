@@ -84,7 +84,13 @@ export function VitrineEditor() {
   }, [podeUsar]);
 
   if (acesso.carregando) return <div className="h-40 animate-pulse rounded-2xl bg-wood-100" />;
-  if (!acesso.conta) return <p className={cartao}>A vitrine ainda não está disponível neste endereço.</p>;
+  if (!acesso.conta)
+    return (
+      <div className={cartao}>
+        <p className="font-display text-xl text-bark-900">Estamos ativando a Vitrine 🚀</p>
+        <p className="mt-1 text-bark-700">Em poucos dias você vai poder publicar a sua página com fotos dos trabalhos e receber pedidos de orçamento no WhatsApp. Volte aqui em breve!</p>
+      </div>
+    );
   if (!acesso.email)
     return (
       <div className={cartao}>

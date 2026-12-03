@@ -189,7 +189,7 @@ export function PrecosMdf() {
         <h2 className="font-display text-xl text-bark-900">Informe o preço que você pagou</h2>
         <p className="mt-1 text-sm text-bark-500">Quanto mais marceneiros informam, mais certa fica a média da sua cidade. Leva 10 segundos.</p>
         {!acesso.conta ? (
-          <p className="mt-3 text-sm text-bark-600">Disponível em breve neste endereço.</p>
+          <p className="mt-3 text-sm text-bark-600">Estamos ativando o envio de preços. Em poucos dias você vai poder informar quanto pagou na chapa.</p>
         ) : !acesso.email ? (
           <div className="mt-3">
             <GoogleBotao clientId={acesso.clienteGoogle} onCredential={(c) => void acesso.entrarGoogle(c)} />
