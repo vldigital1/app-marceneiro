@@ -152,6 +152,9 @@ export function Landing({ projetos, pecas }: { projetos: number; pecas: number }
           <Link href="/privacidade/" className="hover:underline">
             Política de privacidade
           </Link>
+          <Link href="/termos/" className="hover:underline">
+            Termos de uso
+          </Link>
           <a href={URL_APP_WEB} className="hover:underline">
             Usar no navegador
           </a>

@@ -6,7 +6,7 @@ import { LANDING } from "@/lib/loja";
 
 export const metadata: Metadata = { title: "Política de privacidade", description: `Como o ${site.name} trata os seus dados.` };
 
-const ATUALIZADA = "4 de dezembro de 2026";
+const ATUALIZADA = "5 de dezembro de 2026";
 
 export default function PrivacidadePage() {
   const zap = pix.whatsapp ? `+${pix.whatsapp.slice(0, 2)} (${pix.whatsapp.slice(2, 4)}) ${pix.whatsapp.slice(4, 9)}-${pix.whatsapp.slice(9)}` : "";
@@ -106,6 +106,12 @@ export default function PrivacidadePage() {
         </p>
 
         <h2 id="excluir-conta">Como excluir sua conta e seus dados</h2>
+        <p>
+          <strong>Pelo app:</strong> abra <em>Mais → Minha oficina</em>, toque em <strong>Excluir minha conta</strong> e confirme. A exclusão é feita na hora.
+        </p>
+        <p>
+          <strong>Sem o app:</strong>
+        </p>
         <ol>
           <li>Mande uma mensagem pelo WhatsApp do contato abaixo pedindo a exclusão da conta, informando o e-mail Google que você usa no App do Marceneiro.</li>
           <li>Em até 7 dias apagamos do nosso banco de dados: o seu e-mail, a situação da assinatura ou cortesia, a sua vitrine (fotos e textos) e o e-mail ligado aos preços de MDF que você informou.</li>

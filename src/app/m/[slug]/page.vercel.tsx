@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DenunciarVitrine } from "@/components/DenunciarVitrine";
 import { PedirOrcamento } from "@/components/PedirOrcamento";
 import { vitrinePorSlug } from "@/lib/recursos.server";
 
@@ -92,6 +93,7 @@ export default async function VitrinePublica({ params }: Props) {
               outros marceneiros em {v.uf}
             </Link>
           </p>
+          <DenunciarVitrine slug={v.slug} />
         </aside>
       </div>
     </div>

@@ -10,7 +10,7 @@ type Cortesia = { email: string; nota: string; ate: string | null; criado: strin
 type Assinante = { email: string; plano: string; ate: string };
 type Informe = { id: string; email: string; uf: string; cidade: string; loja: string; produto: string; preco: number; data: string };
 type Loja = { id: string; nome: string; uf: string; cidade: string; endereco: string; telefone: string };
-type Vitrine = { slug: string; email: string; nome: string; cidade: string; uf: string; whatsapp: string; fotos: string[]; atualizado: string; oculta?: boolean; destaque?: boolean };
+type Vitrine = { slug: string; email: string; nome: string; cidade: string; uf: string; whatsapp: string; fotos: string[]; atualizado: string; oculta?: boolean; destaque?: boolean; denuncias?: { motivo: string; data: string }[] };
 type Resposta = { ok: boolean; erro?: string; liberados?: number; ignorados?: number; cortesias?: Cortesia[]; assinantes?: Assinante[]; config?: ConfigApp; informes?: Informe[]; lojas?: Loja[]; vitrines?: Vitrine[] };
 
 const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
@@ -417,7 +417,7 @@ function Vitrines() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-bark-700">
-        Vitrines publicadas pelos assinantes. <b>Ocultar</b> tira do ar (o dono não é avisado); <b>Destacar</b> coloca no topo da lista de marceneiros.{" "}
+        Vitrines publicadas pelos assinantes. Vitrines <b>denunciadas</b> aparecem primeiro: confira em até 24 horas e oculte ou apague se for o caso. <b>Ocultar</b> tira do ar (o dono não é avisado); <b>Destacar</b> coloca no topo da lista de marceneiros.{" "}
         <a href="/marceneiros/" target="_blank" className="font-semibold underline">
           Ver lista pública
         </a>
@@ -438,6 +438,21 @@ function Vitrines() {
                 <p className="text-xs break-all text-bark-600">
                   {x.cidade}/{x.uf} · {x.fotos.length} foto(s) · {x.email} · atualizada {dia(x.atualizado)}
                 </p>
+                {(x.denuncias?.length ?? 0) > 0 && (
+                  <div className="mt-2 rounded-xl bg-red-50 p-3 text-xs text-red-800">
+                    <p className="font-bold">🚩 {x.denuncias!.length} denúncia(s)</p>
+                    <ul className="mt-1 list-disc pl-4">
+                      {x.denuncias!.slice(0, 5).map((d, i) => (
+                        <li key={i}>
+                          {dia(d.data)}: {d.motivo}
+                        </li>
+                      ))}
+                    </ul>
+                    <button onClick={async () => setV((await chamar({ acao: "denuncias-limpar", slug: x.slug })).vitrines ?? v)} className="mt-2 font-semibold underline">
+                      Já analisei (limpar denúncias)
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <a href={`/m/${x.slug}/`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-bark-900/20 px-3 py-1 text-sm font-semibold text-bark-700">
@@ -478,14 +493,14 @@ export function AdminPanel() {
   const [aba, setAba] = useState<Aba>("geral");
   const [dados, setDados] = useState<Resposta | null>(null);
   const [cfg, setCfg] = useState<ConfigApp | null>(null);
-  const [geral, setGeral] = useState<{ informes: number; lojas: number; vitrines: number } | null>(null);
+  const [geral, setGeral] = useState<{ informes: number; lojas: number; vitrines: number; denuncias: number } | null>(null);
   const [erroLogin, setErroLogin] = useState("");
 
   const carregar = useCallback(async () => {
     const [l, c, m, v] = await Promise.all([chamar({ acao: "listar" }), chamar({ acao: "config" }), chamar({ acao: "mdf" }), chamar({ acao: "vitrines" })]);
     if (l.ok) setDados(l);
     if (c.config) setCfg(c.config);
-    setGeral({ informes: m.informes?.length ?? 0, lojas: m.lojas?.length ?? 0, vitrines: v.vitrines?.length ?? 0 });
+    setGeral({ informes: m.informes?.length ?? 0, lojas: m.lojas?.length ?? 0, vitrines: v.vitrines?.length ?? 0, denuncias: (v.vitrines ?? []).filter((x) => (x.denuncias?.length ?? 0) > 0).length });
   }, []);
 
   useEffect(() => {
@@ -554,6 +569,7 @@ export function AdminPanel() {
               ["Assinantes ativos", resumo.assinantes, "assinantes"],
               ["Cortesias ativas", resumo.cortesias, "cortesias"],
               ["Vitrines", geral?.vitrines ?? "…", "vitrines"],
+              ["Vitrines denunciadas", geral?.denuncias ?? "…", "vitrines"],
               ["Preços de MDF", geral?.informes ?? "…", "mdf"],
               ["Lojas de MDF", geral?.lojas ?? "…", "mdf"],
               ["Lançamento", cfg ? (cfg.lancamento === "sim" ? "Ligado" : cfg.lancamento === "nao" ? "Desligado" : "Pela Vercel") : "…", "avisos"],

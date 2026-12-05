@@ -1,6 +1,7 @@
 "use client";
 
 // Minha vitrine: o marceneiro monta a página pública com portfólio e botão "pedir orçamento".
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UFS, slugify } from "@/lib/config-app";
 import { api, useAcesso } from "@/lib/acesso";
@@ -58,6 +59,7 @@ export function VitrineEditor() {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [aceite, setAceite] = useState(false);
 
   const podeUsar = acesso.liberado && Boolean(acesso.email);
 
@@ -113,7 +115,7 @@ export function VitrineEditor() {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...f, manter, fotosNovas: novas, logoNova: logoNova || undefined, tirarLogo }),
+        body: JSON.stringify({ ...f, manter, fotosNovas: novas, logoNova: logoNova || undefined, tirarLogo, aceite }),
       });
       const j = (await r.json()) as { ok?: boolean; erro?: string; vitrine?: Vitrine };
       if (!j.ok || !j.vitrine) return setMsg({ ok: false, t: j.erro ?? "Não foi possível salvar." });
@@ -315,7 +317,18 @@ export function VitrineEditor() {
         <p className="mt-2 text-xs text-bark-500">Dica: fotos com boa luz, do móvel inteiro e de detalhes (gavetas, puxadores, acabamento).</p>
       </div>
 
-      <button type="button" disabled={salvando} onClick={() => void salvar()} className="w-full rounded-2xl bg-bark-900 px-5 py-4 text-lg font-semibold text-white shadow-xl shadow-bark-900/20 disabled:opacity-60">
+      <label className="flex items-start gap-3 rounded-2xl border border-bark-900/10 bg-white p-4 text-sm text-bark-700">
+        <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-bark-900" />
+        <span>
+          Li e aceito as{" "}
+          <Link href="/termos/#vitrine" className="font-semibold underline">
+            regras da vitrine
+          </Link>
+          : só publico fotos e textos dos meus próprios trabalhos, sem conteúdo ofensivo, falso ou de terceiros. Vitrines denunciadas podem ser tiradas do ar.
+        </span>
+      </label>
+
+      <button type="button" disabled={salvando || !aceite} onClick={() => void salvar()} className="w-full rounded-2xl bg-bark-900 px-5 py-4 text-lg font-semibold text-white shadow-xl shadow-bark-900/20 disabled:opacity-60">
         {salvando ? "Publicando…" : v ? "Salvar alterações" : "Publicar minha vitrine"}
       </button>
       {msg && <p className={`text-center text-sm font-semibold ${msg.ok ? "text-leaf-700" : "text-rose-600"}`}>{msg.t}</p>}

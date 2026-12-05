@@ -52,6 +52,9 @@ export function SiteFooter() {
             <li>
               <Link href="/privacidade/" className="hover:text-wood-50">Política de privacidade</Link>
             </li>
+            <li>
+              <Link href="/termos/" className="hover:text-wood-50">Termos de uso</Link>
+            </li>
           </ul>
         </div>
       </div>

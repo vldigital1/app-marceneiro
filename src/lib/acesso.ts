@@ -113,7 +113,20 @@ export function useAcesso() {
     }
   }, []);
 
-  return { ...s, desbloquear, entrarGoogle, confirmarCompra, sair };
+  /** Exclui a conta: apaga do servidor o e-mail, a vitrine e os vínculos de acesso, e sai. */
+  const excluirConta = useCallback(async (): Promise<string | null> => {
+    try {
+      const r = await fetch(api("excluir-conta.php"), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: "EXCLUIR" }) });
+      const j = (await r.json()) as { ok?: boolean; erro?: string };
+      if (!j.ok) return j.erro ?? "Não foi possível excluir a conta.";
+      await consultar();
+      return null;
+    } catch {
+      return "Não foi possível falar com o servidor. Verifique sua internet.";
+    }
+  }, []);
+
+  return { ...s, desbloquear, entrarGoogle, confirmarCompra, sair, excluirConta };
 }
 
 /** Busca um conteúdo bloqueado (projeto, aula ou vídeo). Só responde com cookie válido. */

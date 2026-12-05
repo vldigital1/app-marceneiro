@@ -91,6 +91,7 @@ type ItemMais = {
 const maisItens = (lancamento: boolean): ItemMais[] => [
   { href: "/blog/", label: "Dicas e técnicas" },
   { href: "/privacidade/", label: "Privacidade" },
+  { href: "/termos/", label: "Termos de uso" },
   lancamento
     ? {
         href: LINK_PLAY,

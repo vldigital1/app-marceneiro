@@ -100,3 +100,6 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
+
+/** Motivos para denunciar uma vitrine (página pública /m/...). */
+export const MOTIVOS_DENUNCIA = ["Conteúdo ofensivo ou impróprio", "Fotos que não são do marceneiro", "Golpe ou informação falsa", "Outro"];

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAcesso, type Motivo } from "@/lib/acesso";
+import { ExcluirConta } from "./ExcluirConta";
 import { UnlockBox } from "./UnlockBox";
 
 const MOTIVO: Record<Motivo, string> = { lancamento: "acesso de lançamento", senha: "senha de desbloqueio", cortesia: "acesso cortesia", assinatura: "assinatura ativa" };
@@ -13,6 +14,7 @@ export function AcessoStatus() {
   if (carregando) return <div className="h-20 animate-pulse rounded-xl bg-wood-100" />;
   if (liberado)
     return (
+      <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-leaf-600/30 bg-leaf-50 p-4">
         <div>
           <p className="font-semibold text-leaf-700">✓ App desbloqueado: todas as aulas e projetos liberados.</p>
@@ -31,11 +33,14 @@ export function AcessoStatus() {
           Sair deste aparelho
         </button>
       </div>
+      <ExcluirConta />
+      </div>
     );
   return (
     <div className="space-y-2">
       {offline && <p className="text-sm text-bark-600">Servidor de desbloqueio indisponível neste endereço.</p>}
       <UnlockBox titulo="Desbloquear o app" />
+      <ExcluirConta />
     </div>
   );
 }

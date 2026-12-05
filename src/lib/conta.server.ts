@@ -262,3 +262,15 @@ export async function removerCortesia(email: string) {
   await hdel("cortesia", e);
   cache.delete(e);
 }
+
+/** Exclusão de conta pedida pelo próprio usuário: apaga cortesia, assinatura e o vínculo da compra.
+ *  A assinatura na Google Play continua até a pessoa cancelar lá (Pagamentos e assinaturas). */
+export async function excluirRegistrosDaConta(email: string) {
+  const e = normEmail(email);
+  if (!e) return;
+  await hdel("cortesia", e);
+  await hdel("assin", e);
+  const toks = await hgetall("tok");
+  for (const [h, dono] of Object.entries(toks)) if (dono === e) await hdel("tok", h);
+  cache.delete(e);
+}

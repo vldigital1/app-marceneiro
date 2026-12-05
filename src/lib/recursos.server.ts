@@ -1,7 +1,7 @@
 // Recursos com dados no servidor: configurações do app, vitrines dos marceneiros e preço do MDF.
 // Usa o mesmo banco (Upstash Redis) das contas — ver conta.server.ts.
 import { randomBytes } from "node:crypto";
-import { chaveCidade, mesclarConfig, slugify, UFS, type ConfigApp } from "./config-app";
+import { chaveCidade, mesclarConfig, MOTIVOS_DENUNCIA, slugify, UFS, type ConfigApp } from "./config-app";
 import { hdel, hget, hgetall, hset } from "./conta.server";
 
 const LOJA = process.env.NEXT_PUBLIC_LOJA === "1";
@@ -312,4 +312,40 @@ export async function salvarLoja(b: Partial<LojaMdf>): Promise<{ ok: boolean; er
 }
 export async function apagarLoja(lid: string) {
   await hdel("lojas", lid);
+}
+
+// ───────────────────────── denúncias de vitrine ─────────────────────────
+export type Denuncia = { motivo: string; data: string };
+
+/** Qualquer visitante pode denunciar uma vitrine; o administrador vê no painel e decide. */
+export async function denunciarVitrine(slug: string, motivo: string, detalhe: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = slugify(slug);
+  if (!(await hget("vitrine", s))) return { ok: false, erro: "Vitrine não encontrada." };
+  const m = MOTIVOS_DENUNCIA.includes(motivo) ? motivo : "Outro";
+  const lista = parse<Denuncia[]>(await hget("denuncia", s)) ?? [];
+  lista.unshift({ motivo: `${m}${detalhe ? `: ${texto(detalhe, 300)}` : ""}`, data: new Date().toISOString() });
+  await hset("denuncia", s, JSON.stringify(lista.slice(0, 50)));
+  return { ok: true };
+}
+
+export async function limparDenuncias(slug: string) {
+  await hdel("denuncia", slugify(slug));
+}
+
+export async function adminVitrinesComDenuncias() {
+  const [vs, d] = await Promise.all([adminVitrines(), hgetall("denuncia")]);
+  return vs
+    .map((v) => ({ ...v, denuncias: parse<Denuncia[]>(d[v.slug]) ?? [] }))
+    .sort((a, b) => b.denuncias.length - a.denuncias.length || b.atualizado.localeCompare(a.atualizado));
+}
+
+// ───────────────────────── exclusão de conta ─────────────────────────
+/** Apaga a vitrine (com fotos e denúncias) e tira o e-mail dos preços de MDF informados (ficam anônimos). */
+export async function excluirDadosDoEmail(email: string) {
+  const v = await minhaVitrine(email);
+  if (v) {
+    await apagarVitrine(v.slug);
+    await limparDenuncias(v.slug);
+  }
+  for (const i of await informes()) if (i.email === email) await hset("mdf", i.id, JSON.stringify({ ...i, email: "" }));
 }

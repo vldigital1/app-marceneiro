@@ -8,8 +8,8 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { adminMdf, adminVitrines, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
-import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, listarTudo, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
+import { adminMdf, adminVitrinesComDenuncias, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, denunciarVitrine, excluirDadosDoEmail, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, limparDenuncias, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
+import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -98,6 +98,8 @@ async function corpo<T>(req: Request): Promise<Partial<T>> {
   }
 }
 
+const DENUNCIAS_IP = new Map<string, number[]>();
+
 async function tratar(req: Request, nome: string) {
   if (!origemOk(req)) return json({ ok: false, erro: "Origem não autorizada." }, 403);
   const url = new URL(req.url);
@@ -136,7 +138,9 @@ async function tratar(req: Request, nome: string) {
     const s = await situacao(req);
     if (!s.email) return json({ ok: false, erro: "Entre com sua conta Google para publicar a vitrine." }, 401);
     if (!s.liberado) return json({ ok: false, erro: "A vitrine é para assinantes do App do Marceneiro." }, 403);
-    const r = await salvarVitrine(s.email, await corpo(req));
+    const b = await corpo<Record<string, unknown> & { aceite: boolean }>(req);
+    if (b.aceite !== true) return json({ ok: false, erro: "Para publicar, aceite as regras da vitrine." }, 400);
+    const r = await salvarVitrine(s.email, b as Parameters<typeof salvarVitrine>[1]);
     return json(r, r.ok ? 200 : 400);
   }
 
@@ -159,6 +163,31 @@ async function tratar(req: Request, nome: string) {
     }
     return json({ ok: false, erro: "Pedido inválido." }, 400);
   }
+  // ── denunciar uma vitrine (qualquer visitante) ──
+  if (nome === "denunciar.php") {
+    if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "?";
+    const agora = Date.now();
+    const lista = (DENUNCIAS_IP.get(ip) ?? []).filter((t) => agora - t < 3600e3);
+    if (lista.length >= 10) return json({ ok: false, erro: "Muitas denúncias seguidas. Tente mais tarde." }, 429);
+    DENUNCIAS_IP.set(ip, [...lista, agora]);
+    const b = await corpo<{ slug: string; motivo: string; detalhe: string }>(req);
+    const r = await denunciarVitrine(String(b.slug ?? ""), String(b.motivo ?? ""), String(b.detalhe ?? ""));
+    return json(r, r.ok ? 200 : 400);
+  }
+
+  // ── excluir a própria conta (exigência da Google Play) ──
+  if (nome === "excluir-conta.php") {
+    if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
+    const email = emailDaSessao(req);
+    if (!email) return json({ ok: false, erro: "Entre com sua conta Google para excluir a conta." }, 401);
+    const { confirmar } = await corpo<{ confirmar: string }>(req);
+    if (confirmar !== "EXCLUIR") return json({ ok: false, erro: "Confirme a exclusão." }, 400);
+    await excluirDadosDoEmail(email);
+    await excluirRegistrosDaConta(email);
+    return json({ ok: true }, 200, [cookie("", 0), cookieSairConta()]);
+  }
+
   if (nome === "sair.php") return json({ ok: true }, 200, [cookie("", 0), cookieSairConta()]);
 
   // ── conta (login com Google) ──
@@ -208,11 +237,14 @@ async function tratar(req: Request, nome: string) {
       await apagarLoja(String(b.id ?? ""));
       return json({ ok: true, ...(await adminMdf()) });
     }
-    if (b.acao === "vitrines") return json({ ok: true, vitrines: await adminVitrines() });
-    if (b.acao === "vitrine-marcar" || b.acao === "vitrine-apagar") {
-      if (b.acao === "vitrine-apagar") await apagarVitrine(String(b.slug ?? ""));
+    if (b.acao === "vitrines") return json({ ok: true, vitrines: await adminVitrinesComDenuncias() });
+    if (b.acao === "vitrine-marcar" || b.acao === "vitrine-apagar" || b.acao === "denuncias-limpar") {
+      if (b.acao === "vitrine-apagar") {
+        await apagarVitrine(String(b.slug ?? ""));
+        await limparDenuncias(String(b.slug ?? ""));
+      } else if (b.acao === "denuncias-limpar") await limparDenuncias(String(b.slug ?? ""));
       else await marcarVitrine(String(b.slug ?? ""), { oculta: b.oculta, destaque: b.destaque });
-      return json({ ok: true, vitrines: await adminVitrines() });
+      return json({ ok: true, vitrines: await adminVitrinesComDenuncias() });
     }
     if (b.acao === "dar") {
       const lista = String(b.emails ?? "").split(/[\s,;]+/).filter(Boolean);
