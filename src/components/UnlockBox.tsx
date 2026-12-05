@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAcesso } from "@/lib/acesso";
 import { comprarPlay, PAGO_SEM_CONFIRMAR, podeAssinar, PRECO_ANUAL_PADRAO, PRECO_MENSAL_PADRAO, precosPlay, restaurarPlay, SKU_ANUAL, SKU_MENSAL, TESTE_GRATIS_DIAS } from "@/lib/play";
 import { LINK_PLAY, LOJA } from "@/lib/loja";
@@ -28,10 +28,25 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
     void precosPlay().then(setPrecos);
   }, [assinatura]);
 
-  // Logou e já tinha assinado antes (reinstalou, trocou de aparelho)? Confere sozinho.
+  const [liberando, setLiberando] = useState(false);
+
+  // Já existe assinatura na Google, mas o servidor ainda não confirmou: tenta de novo sozinho, sem assustar o cliente.
+  const liberarDepoisDoPagamento = useCallback(async () => {
+    setErro(null);
+    setLiberando(true);
+    for (let i = 0; i < 8; i++) {
+      await new Promise((ok) => setTimeout(ok, i < 3 ? 3000 : 8000));
+      if ((await restaurarPlay(confirmarCompra)) === "liberado") return; // liberou: a caixa some sozinha
+    }
+  }, [confirmarCompra]);
+
+  // Logou e já tinha assinado antes (reinstalou, trocou de aparelho, confirmação interrompida)? Confere sozinho.
   useEffect(() => {
-    if (assinatura && email && noApp) void restaurarPlay(confirmarCompra);
-  }, [assinatura, email, noApp, confirmarCompra]);
+    if (!(assinatura && email && noApp)) return;
+    void restaurarPlay(confirmarCompra).then((r) => {
+      if (r === "pendente") void liberarDepoisDoPagamento();
+    });
+  }, [assinatura, email, noApp, confirmarCompra, liberarDepoisDoPagamento]);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,25 +65,14 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
     if (r) setErro(r);
   };
 
-  const [liberando, setLiberando] = useState(false);
-
-  // Pagou na Google Play mas o servidor ainda não confirmou: tenta de novo sozinho, sem assustar o cliente.
-  const liberarDepoisDoPagamento = async () => {
-    setLiberando(true);
-    for (let i = 0; i < 8; i++) {
-      await new Promise((ok) => setTimeout(ok, i < 3 ? 3000 : 8000));
-      if (await restaurarPlay(confirmarCompra)) return; // liberou: a caixa some sozinha
-    }
-    setLiberando(false);
-    setErro("Seu pagamento foi feito, mas a liberação está demorando. Feche e abra o app, ou toque em “Já assinei — restaurar acesso”.");
-  };
-
   const assinar = async (sku: string) => {
     setErro(null);
     setOcupado(sku);
-    // Se já existe uma compra feita (ex.: confirmação interrompida), libera ela em vez de abrir outra.
-    if (await restaurarPlay(confirmarCompra)) {
+    // Se já existe uma assinatura nesta conta Google, libera ela em vez de abrir outra cobrança.
+    const antes = await restaurarPlay(confirmarCompra);
+    if (antes !== "nenhuma") {
       setOcupado(null);
+      if (antes === "pendente") void liberarDepoisDoPagamento();
       return;
     }
     const r = await comprarPlay(sku, confirmarCompra);
@@ -161,7 +165,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
                 Depois dos {TESTE_GRATIS_DIAS} dias grátis, a cobrança é automática ({mensal}/mês ou {anual}/ano) na sua conta Google. Cancele a qualquer momento em Play Store → Pagamentos e assinaturas → Assinaturas.
               </p>
               {noApp && (
-                <button onClick={() => { setErro(null); void restaurarPlay(confirmarCompra).then((r) => !r && setErro("Não encontrei assinatura ativa nesta conta Google.")); }} className="mt-2 text-sm font-semibold underline">
+                <button onClick={() => { setErro(null); void restaurarPlay(confirmarCompra).then((r) => { if (r === "pendente") void liberarDepoisDoPagamento(); else if (r === "nenhuma") setErro("Não encontrei assinatura nesta conta Google. Confira se a Play Store está na mesma conta."); }); }} className="mt-2 text-sm font-semibold underline">
                   Já assinei — restaurar acesso
                 </button>
               )}
@@ -200,7 +204,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
         )}
         {liberando && !erro && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-sm font-semibold text-leaf-700" role="status">
-            Pagamento recebido! Liberando seu acesso…
+            Assinatura confirmada pela Google! Liberando seu acesso… (pode levar alguns minutos)
           </motion.p>
         )}
         {ok && (

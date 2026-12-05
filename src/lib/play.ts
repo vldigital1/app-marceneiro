@@ -62,14 +62,21 @@ export async function comprarPlay(sku: string, confirmar: (sku: string, token: s
   }
 }
 
-/** Procura assinaturas já feitas nesta conta Google (reinstalou o app, trocou de aparelho…). */
-export async function restaurarPlay(confirmar: (sku: string, token: string) => Promise<string | null>): Promise<boolean> {
+/**
+ * Procura assinaturas já feitas nesta conta Google (reinstalou o app, trocou de aparelho, confirmação interrompida…).
+ * "liberado" = o servidor confirmou; "pendente" = existe assinatura na Google, mas o servidor ainda não confirmou;
+ * "nenhuma" = esta conta Google não tem assinatura do app.
+ */
+export async function restaurarPlay(confirmar: (sku: string, token: string) => Promise<string | null>): Promise<"liberado" | "pendente" | "nenhuma"> {
   const s = await servico();
-  if (!s) return false;
+  if (!s) return "nenhuma";
+  let achou = false;
   try {
     for (const c of await s.listPurchases()) {
-      if ([SKU_MENSAL, SKU_ANUAL].includes(c.itemId) && !(await confirmar(c.itemId, c.purchaseToken))) return true;
+      if (![SKU_MENSAL, SKU_ANUAL].includes(c.itemId)) continue;
+      achou = true;
+      if (!(await confirmar(c.itemId, c.purchaseToken))) return "liberado";
     }
   } catch {}
-  return false;
+  return achou ? "pendente" : "nenhuma";
 }
