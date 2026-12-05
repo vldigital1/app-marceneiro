@@ -6,7 +6,8 @@ import { SeloSabado } from "@/components/SeloSabado";
 import { getCards, getPosts, getStats } from "@/data";
 import { withBase } from "@/lib/base";
 import { CATEGORIES } from "@/lib/taxonomy";
-import { LOJA } from "@/lib/loja";
+import { LANDING, LOJA } from "@/lib/loja";
+import { Landing } from "@/components/Landing";
 import { LancamentoBanner } from "@/components/LancamentoBanner";
 import { GradeFerramentas } from "@/components/Ferramentas";
 import { PainelInicio } from "@/components/PainelInicio";
@@ -29,6 +30,8 @@ const CAT_ICON: Record<string, string> = {
 };
 
 export default function Home() {
+  // site principal: só a página de apresentação do app
+  if (LANDING) return <Landing projetos={getStats().projects} pecas={getStats().pieces} />;
   const cards = getCards();
   const featured = cards.filter((c) => c.featured).slice(0, 6);
   const stats = getStats();

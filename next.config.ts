@@ -7,6 +7,11 @@ import type { NextConfig } from "next";
 // • Vercel (VERCEL=1, definido pela própria Vercel): app Next normal + API em src/app/api/[nome]/route.vercel.ts.
 const vercel = Boolean(process.env.VERCEL);
 const basePath = vercel ? "" : (process.env.BASE_PATH ?? "").replace(/\/$/, "");
+// Site principal (projeto da Vercel sem NEXT_PUBLIC_LOJA): vira só a página de apresentação do app.
+// Tudo o que era do app passa a abrir em loja.appmarceneiro.online.
+const landing = vercel && process.env.NEXT_PUBLIC_LOJA !== "1";
+const APP_URL = "https://loja.appmarceneiro.online";
+const ROTAS_DO_APP = ["catalogo", "projetos", "configurador", "aulas", "orcamento", "membro", "plano-de-corte", "blog", "vitrine", "precos-mdf", "marceneiros", "m", "admin"];
 
 // domínios autorizados (proteção contra cópia)
 const OFICIAIS = ["appmarceneiro.online", "www.appmarceneiro.online", "loja.appmarceneiro.online", "app-marceneiro-beta.vercel.app", "app-marceneiro-icsj.vercel.app"];
@@ -31,6 +36,16 @@ const nextConfig: NextConfig = {
         pageExtensions: ["tsx", "ts", "vercel.ts", "vercel.tsx"],
         outputFileTracingIncludes: { "/api/[nome]": ["./dados-protegidos/**/*"] },
         headers: async () => [{ source: "/:path*", headers: seguranca }],
+        ...(landing
+          ? {
+              redirects: async () => [
+                ...ROTAS_DO_APP.map((r) => ({ source: `/${r}/:path*`, destination: `${APP_URL}/${r}/:path*`, permanent: false })),
+                // vídeos e PIX não existem no app da loja
+                { source: "/videos/:path*", destination: `${APP_URL}/catalogo/`, permanent: false },
+                { source: "/oferta/:path*", destination: `${APP_URL}/membro/`, permanent: false },
+              ],
+            }
+          : {}),
       }
     : { output: "export" as const }),
   trailingSlash: true,
@@ -38,7 +53,7 @@ const nextConfig: NextConfig = {
   basePath: basePath || undefined,
   productionBrowserSourceMaps: false,
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_DOMINIOS: dominios },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_DOMINIOS: dominios, NEXT_PUBLIC_LANDING: landing ? "1" : "" },
 };
 
 export default nextConfig;

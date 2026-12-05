@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import { pix } from "@/content/oferta";
 import { site } from "@/lib/site";
+import Link from "next/link";
+import { LANDING } from "@/lib/loja";
 
 export const metadata: Metadata = { title: "Política de privacidade", description: `Como o ${site.name} trata os seus dados.` };
 
-const ATUALIZADA = "12 de novembro de 2026";
+const ATUALIZADA = "4 de dezembro de 2026";
 
 export default function PrivacidadePage() {
   const zap = pix.whatsapp ? `+${pix.whatsapp.slice(0, 2)} (${pix.whatsapp.slice(2, 4)}) ${pix.whatsapp.slice(4, 9)}-${pix.whatsapp.slice(9)}` : "";
   return (
     <div className="container-page max-w-3xl py-10">
+      {LANDING && (
+        <Link href="/" className="mb-6 inline-block text-sm font-semibold text-wood-600 hover:underline">
+          ← App do Marceneiro
+        </Link>
+      )}
       <h1 className="text-4xl">Política de privacidade</h1>
       <p className="mt-2 text-sm text-bark-500">Última atualização: {ATUALIZADA}</p>
 

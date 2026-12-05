@@ -69,6 +69,19 @@
         "4178"
       ],
       "port": 4178
+    },
+    {
+      "name": "teste-landing",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "VERCEL=1",
+        "next",
+        "start",
+        "-p",
+        "4180"
+      ],
+      "port": 4180
     }
   ]
 }

@@ -9,3 +9,7 @@ export const LANCAMENTO = LOJA && process.env.NEXT_PUBLIC_LANCAMENTO === "1";
 // Endereço do app na Google Play (botão "Avaliar")
 export const PACOTE_PLAY = "online.appmarceneiro.app";
 export const LINK_PLAY = `https://play.google.com/store/apps/details?id=${PACOTE_PLAY}`;
+
+// Site principal (appmarceneiro.online): só a página de apresentação, com botão para a Google Play.
+export const LANDING = process.env.NEXT_PUBLIC_LANDING === "1";
+export const URL_APP_WEB = "https://loja.appmarceneiro.online";
