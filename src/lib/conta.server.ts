@@ -130,15 +130,21 @@ let tokenPlay: { v: string; exp: number } | null = null;
 
 async function acessoPlay(): Promise<string | null> {
   if (tokenPlay && tokenPlay.exp > Date.now() + 60e3) return tokenPlay.v;
-  const sa = parse<ContaServico>(process.env.PLAY_SA_JSON);
-  if (!sa?.client_email || !sa.private_key) return null;
+  const sa = parse<ContaServico>(process.env.PLAY_SA_JSON?.replace(/^﻿/, "").trim());
+  if (!sa?.client_email || !sa.private_key) {
+    console.error("[play] PLAY_SA_JSON inválido: não achei client_email/private_key");
+    return null;
+  }
   const uri = sa.token_uri ?? "https://oauth2.googleapis.com/token";
   const agora = Math.floor(Date.now() / 1000);
   const corpo = `${b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }))}.${b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/androidpublisher", aud: uri, iat: agora, exp: agora + 3300 }))}`;
   const assinatura = createSign("RSA-SHA256").update(corpo).sign(sa.private_key).toString("base64url");
   const r = await fetch(uri, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${corpo}.${assinatura}` }) });
-  const j = (await r.json()) as { access_token?: string; expires_in?: number };
-  if (!j.access_token) return null;
+  const j = (await r.json()) as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!j.access_token) {
+    console.error(`[play] token recusado (${r.status}): ${j.error ?? ""} ${j.error_description ?? ""}`);
+    return null;
+  }
   tokenPlay = { v: j.access_token, exp: Date.now() + (j.expires_in ?? 3000) * 1000 };
   return tokenPlay.v;
 }
@@ -149,10 +155,16 @@ async function consultarCompra(token: string): Promise<Compra | null> {
   const at = await acessoPlay();
   if (!at) return null;
   const r = await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACOTE}/purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`, { headers: { Authorization: `Bearer ${at}` }, cache: "no-store" });
-  if (!r.ok) return null;
+  if (!r.ok) {
+    console.error(`[play] consulta da compra falhou (${r.status}): ${(await r.text()).slice(0, 400)}`);
+    return null;
+  }
   const j = (await r.json()) as { subscriptionState?: string; acknowledgementState?: string; lineItems?: { productId?: string; expiryTime?: string }[] };
   const item = j.lineItems?.[0];
-  if (!item?.expiryTime || !item.productId) return null;
+  if (!item?.expiryTime || !item.productId) {
+    console.error(`[play] compra sem expiryTime/productId, estado ${j.subscriptionState ?? "?"}`);
+    return null;
+  }
   const ate = item.expiryTime;
   const estado = j.subscriptionState ?? "";
   const valida = estado === "SUBSCRIPTION_STATE_ACTIVE" || estado === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" || (estado === "SUBSCRIPTION_STATE_CANCELED" && Date.parse(ate) > Date.now());
@@ -167,7 +179,11 @@ async function reconhecer(produto: string, token: string) {
     method: "POST",
     headers: { Authorization: `Bearer ${at}`, "Content-Type": "application/json" },
     body: "{}",
-  }).catch(() => {});
+  })
+    .then(async (r) => {
+      if (!r.ok) console.error(`[play] reconhecer falhou (${r.status}): ${(await r.text()).slice(0, 300)}`);
+    })
+    .catch((e) => console.error("[play] reconhecer erro", e));
 }
 
 type Assin = { sku: string; token: string; ate: string; chk: number };

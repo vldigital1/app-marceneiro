@@ -9,6 +9,8 @@ export const PRECO_MENSAL_PADRAO = "R$ 19,90";
 export const PRECO_ANUAL_PADRAO = "R$ 119,90";
 
 const SERVICO = "https://play.google.com/billing";
+/** comprarPlay devolve isto quando a Google cobrou, mas o servidor ainda não confirmou. */
+export const PAGO_SEM_CONFIRMAR = "__pago_sem_confirmar__";
 
 type Detalhe = { itemId: string; price: { currency: string; value: string } };
 type Compra = { itemId: string; purchaseToken: string };
@@ -50,8 +52,9 @@ export async function comprarPlay(sku: string, confirmar: (sku: string, token: s
     const resposta = await pedido.show();
     const token = String((resposta.details as { purchaseToken?: string; token?: string }).purchaseToken ?? (resposta.details as { token?: string }).token ?? "");
     const erro = await confirmar(sku, token);
-    await resposta.complete(erro ? "fail" : "success");
-    return erro;
+    // O pagamento na Google já foi feito: fecha a janela como sucesso e deixa a liberação tentar de novo.
+    await resposta.complete("success");
+    return erro ? PAGO_SEM_CONFIRMAR : null;
   } catch (e) {
     const nome = (e as { name?: string }).name;
     if (nome === "AbortError" || nome === "NotAllowedError") return null; // o cliente fechou a tela

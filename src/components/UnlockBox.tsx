@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useAcesso } from "@/lib/acesso";
-import { comprarPlay, podeAssinar, PRECO_ANUAL_PADRAO, PRECO_MENSAL_PADRAO, precosPlay, restaurarPlay, SKU_ANUAL, SKU_MENSAL, TESTE_GRATIS_DIAS } from "@/lib/play";
+import { comprarPlay, PAGO_SEM_CONFIRMAR, podeAssinar, PRECO_ANUAL_PADRAO, PRECO_MENSAL_PADRAO, precosPlay, restaurarPlay, SKU_ANUAL, SKU_MENSAL, TESTE_GRATIS_DIAS } from "@/lib/play";
 import { LINK_PLAY, LOJA } from "@/lib/loja";
 import { GoogleBotao } from "./GoogleBotao";
 import { PixCard } from "./PixCard";
@@ -50,12 +50,31 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
     if (r) setErro(r);
   };
 
+  const [liberando, setLiberando] = useState(false);
+
+  // Pagou na Google Play mas o servidor ainda não confirmou: tenta de novo sozinho, sem assustar o cliente.
+  const liberarDepoisDoPagamento = async () => {
+    setLiberando(true);
+    for (let i = 0; i < 8; i++) {
+      await new Promise((ok) => setTimeout(ok, i < 3 ? 3000 : 8000));
+      if (await restaurarPlay(confirmarCompra)) return; // liberou: a caixa some sozinha
+    }
+    setLiberando(false);
+    setErro("Seu pagamento foi feito, mas a liberação está demorando. Feche e abra o app, ou toque em “Já assinei — restaurar acesso”.");
+  };
+
   const assinar = async (sku: string) => {
     setErro(null);
     setOcupado(sku);
+    // Se já existe uma compra feita (ex.: confirmação interrompida), libera ela em vez de abrir outra.
+    if (await restaurarPlay(confirmarCompra)) {
+      setOcupado(null);
+      return;
+    }
     const r = await comprarPlay(sku, confirmarCompra);
     setOcupado(null);
-    if (r) setErro(r);
+    if (r === PAGO_SEM_CONFIRMAR) void liberarDepoisDoPagamento();
+    else if (r) setErro(r);
   };
 
   const mensal = precos[SKU_MENSAL] ?? PRECO_MENSAL_PADRAO;
@@ -119,12 +138,12 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
                 </button>
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <button disabled={!noApp || ocupado !== null} onClick={() => void assinar(SKU_ANUAL)} className="btn-cta flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
+                <button disabled={!noApp || ocupado !== null || liberando} onClick={() => void assinar(SKU_ANUAL)} className="btn-cta flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
                   <span className="text-xs font-semibold uppercase tracking-wide">Melhor preço · economize 50%</span>
                   <span className="font-display text-lg">{ocupado === SKU_ANUAL ? "Abrindo…" : `${anual} por ano`}</span>
                   <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
                 </button>
-                <button disabled={!noApp || ocupado !== null} onClick={() => void assinar(SKU_MENSAL)} className="btn-ghost flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
+                <button disabled={!noApp || ocupado !== null || liberando} onClick={() => void assinar(SKU_MENSAL)} className="btn-ghost flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
                   <span className="text-xs font-semibold uppercase tracking-wide">Mensal</span>
                   <span className="font-display text-lg">{ocupado === SKU_MENSAL ? "Abrindo…" : `${mensal} por mês`}</span>
                   <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
@@ -142,7 +161,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
                 Depois dos {TESTE_GRATIS_DIAS} dias grátis, a cobrança é automática ({mensal}/mês ou {anual}/ano) na sua conta Google. Cancele a qualquer momento em Play Store → Pagamentos e assinaturas → Assinaturas.
               </p>
               {noApp && (
-                <button onClick={() => void restaurarPlay(confirmarCompra).then((r) => !r && setErro("Não encontrei assinatura ativa nesta conta Google."))} className="mt-2 text-sm font-semibold underline">
+                <button onClick={() => { setErro(null); void restaurarPlay(confirmarCompra).then((r) => !r && setErro("Não encontrei assinatura ativa nesta conta Google.")); }} className="mt-2 text-sm font-semibold underline">
                   Já assinei — restaurar acesso
                 </button>
               )}
@@ -177,6 +196,11 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
         {erro && (
           <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-2 text-sm font-semibold text-red-400" role="alert">
             {erro}
+          </motion.p>
+        )}
+        {liberando && !erro && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-sm font-semibold text-leaf-700" role="status">
+            Pagamento recebido! Liberando seu acesso…
           </motion.p>
         )}
         {ok && (
