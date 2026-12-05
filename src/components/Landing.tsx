@@ -28,17 +28,6 @@ function BotaoPlay({ grande = false }: { grande?: boolean }) {
   );
 }
 
-const RECURSOS = [
-  { icone: "📐", titulo: "335 projetos prontos", texto: "Guarda-roupas, cozinhas, racks, cômodas, móveis de pallet e muito mais, com 3D, medidas e montagem passo a passo." },
-  { icone: "✂️", titulo: "Lista e plano de corte", texto: "Peça por peça, em milímetros, e o melhor encaixe na chapa de 2750 × 1830 mm descontando a serra." },
-  { icone: "🛠️", titulo: "Sob medida", texto: "Monte guarda-roupa, armário, cozinha e outros nas medidas do cliente e veja o 3D e a lista de corte na hora." },
-  { icone: "🧾", titulo: "Orçamento profissional", texto: "Com a sua logo, 6 modelos e envio em PDF ou imagem pelo WhatsApp em 1 minuto." },
-  { icone: "💬", titulo: "Mensagens que fecham serviço", texto: "O app avisa quem não respondeu o orçamento e já deixa a mensagem pronta para mandar." },
-  { icone: "🛡️", titulo: "Pós-venda e garantia", texto: "Certificado de garantia com a sua marca, pedido de avaliação no Google e indicação." },
-  { icone: "🖼️", titulo: "Sua vitrine", texto: "Página com fotos dos seus trabalhos e botão para o cliente pedir orçamento no seu WhatsApp." },
-  { icone: "📊", titulo: "Preço do MDF", texto: "Quanto está a chapa na sua cidade, a loja mais barata e aviso de reajuste." },
-];
-
 const PERGUNTAS = [
   { p: "O app é pago?", r: "Você baixa de graça na Google Play. O catálogo de projetos, as aulas e o plano de corte básico são grátis. As ferramentas profissionais (Sob medida, Orçamento, Vitrine e Preço do MDF) fazem parte da assinatura, com 3 dias grátis para testar." },
   { p: "Funciona em qualquer celular?", r: "Funciona em celulares Android. Também dá para usar no navegador do computador." },
@@ -100,23 +89,6 @@ export function Landing({ projetos, pecas }: { projetos: number; pecas: number }
             <div key={l}>
               <p className="font-display text-3xl font-bold sm:text-4xl">{n}</p>
               <p className="mt-1 text-xs text-bark-700 sm:text-sm">{l}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* recursos */}
-      <section className="container-page py-14 sm:py-20">
-        <p className="app-kicker">Tudo o que tem no app</p>
-        <h2 className="mt-1 max-w-2xl text-3xl sm:text-4xl">Da lista de corte ao cliente satisfeito</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {RECURSOS.map((r) => (
-            <div key={r.titulo} className="app-card p-5">
-              <span className="text-3xl" aria-hidden>
-                {r.icone}
-              </span>
-              <h3 className="app-title mt-2 text-xl">{r.titulo}</h3>
-              <p className="mt-1 text-sm text-bark-700">{r.texto}</p>
             </div>
           ))}
         </div>
