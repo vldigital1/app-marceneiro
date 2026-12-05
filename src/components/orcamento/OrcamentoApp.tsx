@@ -707,6 +707,11 @@ function OrcamentoTela() {
   const { empresa, clientes, orcamentos } = useOrcamentos();
   const pendencias = useMemo(() => calcularPendencias(orcamentos, clientes).length, [orcamentos, clientes]);
   const [aba, setAba] = useState<Aba>("orcamentos");
+  // atalho do início: /orcamento/?aba=retornos
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("aba");
+    if (q === "retornos" || q === "clientes" || q === "empresa") setAba(q);
+  }, []);
   const [aberto, setAberto] = useState<Orcamento | null>(null);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Status | "todos">("todos");

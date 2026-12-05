@@ -9,9 +9,22 @@ import { withBase } from "@/lib/base";
 import { LOJA } from "@/lib/loja";
 import { LINK_PLAY } from "@/lib/loja";
 import { useConfigApp } from "@/lib/config-cliente";
+import { GradeFerramentas, usePendencias } from "./Ferramentas";
 
-const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const P = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.9,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
 const ICONES: Record<string, React.ReactNode> = {
+  inicio: (
+    <svg viewBox="0 0 24 24" {...P}>
+      <path d="M3.5 10.5 12 4l8.5 6.5" />
+      <path d="M5.5 9v11h13V9M10 20v-6h4v6" />
+    </svg>
+  ),
   projetos: (
     <svg viewBox="0 0 24 24" {...P}>
       <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
@@ -53,28 +66,38 @@ const ICONES: Record<string, React.ReactNode> = {
   ),
 };
 
+const INICIO = { href: "/", label: "Início", icone: "inicio" };
 const TABS = [
+  INICIO,
   { href: "/catalogo", label: "Projetos", icone: "projetos" },
-  { href: "/configurador", label: "Sob medida", icone: "medida" },
   { href: "/aulas", label: "Aulas", icone: "aulas" },
   { href: "/videos", label: "Vídeos", icone: "videos" },
 ];
-// versão da loja: sem vídeos, com Orçamento no menu de baixo
-const TABS_LOJA = [TABS[0], TABS[1], { href: "/orcamento", label: "Orçamento", icone: "orcamento" }, TABS[2]];
+// versão da loja: sem vídeos, com Orçamento e Sob medida no menu de baixo
+const TABS_LOJA = [
+  INICIO,
+  TABS[1],
+  { href: "/orcamento", label: "Orçamento", icone: "orcamento" },
+  { href: "/configurador", label: "Sob medida", icone: "medida" },
+];
 
-type ItemMais = { href: string; label: string; plain?: boolean; destaque?: boolean };
+type ItemMais = {
+  href: string;
+  label: string;
+  plain?: boolean;
+  destaque?: boolean;
+};
+// as ferramentas aparecem em ícones (GradeFerramentas); aqui ficam só os links de texto
 const maisItens = (lancamento: boolean): ItemMais[] => [
-  { href: "/", label: "Início" },
-  ...(LOJA ? [] : [{ href: "/orcamento/", label: "Orçamento" }]),
-  { href: "/plano-de-corte/", label: "Plano de corte", plain: true },
-  { href: "/vitrine/", label: "🆕 Minha vitrine" },
-  { href: "/precos-mdf/", label: "🆕 Preço do MDF" },
-  ...(LOJA ? [{ href: "/orcamento/", label: "🆕 Retornos e pós-venda" }] : []),
-  { href: "/membro/", label: "Minha oficina" },
   { href: "/blog/", label: "Dicas e técnicas" },
   { href: "/privacidade/", label: "Privacidade" },
   lancamento
-    ? { href: LINK_PLAY, label: "Avaliar o app na Play Store", destaque: true, plain: true }
+    ? {
+        href: LINK_PLAY,
+        label: "Avaliar o app na Play Store",
+        destaque: true,
+        plain: true,
+      }
     : LOJA
       ? { href: "/membro/", label: "Assinar / entrar", destaque: true }
       : { href: "/oferta/#pix", label: "Desbloquear tudo", destaque: true },
@@ -88,7 +111,11 @@ export function BottomNav() {
   useEffect(() => {
     setAberto(false);
   }, [pathname]);
-  const ativo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const ativo = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
+  const pend = usePendencias();
 
   return (
     <>
@@ -108,24 +135,30 @@ export function BottomNav() {
             />
             <motion.div
               key="folha"
-              className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-bark-900/10 bg-white p-2 shadow-(--shadow-lift) lg:hidden"
+              className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 max-h-[75vh] overflow-y-auto rounded-3xl border border-bark-900/10 bg-white p-3 shadow-(--shadow-lift) lg:hidden"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
               transition={{ duration: 0.18 }}
             >
-              {MAIS.map((m) => {
-                const cls = `block rounded-xl px-4 py-3.5 text-base font-semibold ${m.destaque ? "mt-1 bg-leaf-600 text-center text-white" : "text-bark-900 active:bg-wood-100"}`;
-                return m.plain ? (
-                  <a key={m.href} href={withBase(m.href)} className={cls}>
-                    {m.label}
-                  </a>
-                ) : (
-                  <Link key={m.href} href={m.href} className={cls}>
-                    {m.label}
-                  </Link>
-                );
-              })}
+              <p className="px-2 pt-1 pb-2 font-display text-lg text-bark-900">
+                Todas as ferramentas
+              </p>
+              <GradeFerramentas compacto />
+              <div className="mt-2 grid grid-cols-2 gap-1 border-t border-bark-900/10 pt-2">
+                {MAIS.map((m) => {
+                  const cls = `block rounded-xl px-3 py-3 text-sm font-semibold ${m.destaque ? "col-span-2 mt-1 bg-leaf-600 text-center text-base text-white" : "text-bark-700 active:bg-wood-100"}`;
+                  return m.plain ? (
+                    <a key={m.href} href={withBase(m.href)} className={cls}>
+                      {m.label}
+                    </a>
+                  ) : (
+                    <Link key={m.href} href={m.href} className={cls}>
+                      {m.label}
+                    </Link>
+                  );
+                })}
+              </div>
             </motion.div>
           </>
         )}
@@ -145,7 +178,14 @@ export function BottomNav() {
                 aria-current={on ? "page" : undefined}
                 className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${on ? "bg-wood-100 text-wood-600" : "text-bark-500 active:bg-wood-50"}`}
               >
-                <span className="h-6 w-6">{ICONES[t.icone]}</span>
+                <span className="relative h-6 w-6">
+                  {ICONES[t.icone]}
+                  {t.icone === "orcamento" && pend > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#25D366] px-1 text-[10px] font-bold text-white">
+                      {pend}
+                    </span>
+                  )}
+                </span>
                 <span className="truncate">{t.label}</span>
               </Link>
             );
