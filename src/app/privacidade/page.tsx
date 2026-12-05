@@ -105,6 +105,15 @@ export default function PrivacidadePage() {
           do nosso banco de dados, peça pelo contato abaixo.
         </p>
 
+        <h2 id="excluir-conta">Como excluir sua conta e seus dados</h2>
+        <ol>
+          <li>Mande uma mensagem pelo WhatsApp do contato abaixo pedindo a exclusão da conta, informando o e-mail Google que você usa no App do Marceneiro.</li>
+          <li>Em até 7 dias apagamos do nosso banco de dados: o seu e-mail, a situação da assinatura ou cortesia, a sua vitrine (fotos e textos) e o e-mail ligado aos preços de MDF que você informou.</li>
+          <li>Os preços de MDF informados continuam apenas como números anônimos nas médias da cidade. Registros de pagamento podem ser guardados pelo prazo exigido por lei.</li>
+          <li>Orçamentos e clientes ficam só no seu aparelho: apague limpando os dados do app ou desinstalando.</li>
+        </ol>
+        <p>Para cancelar a assinatura, use a Google Play (Pagamentos e assinaturas). Excluir a conta não cancela a cobrança sozinho.</p>
+
         <h2>11. Contato</h2>
         <p>Dúvidas sobre esta política ou sobre os seus dados: {zap ? <>WhatsApp {zap}</> : "pelo contato informado na loja de aplicativos"}.</p>
 
