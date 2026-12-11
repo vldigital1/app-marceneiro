@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { JsonLd } from "@/components/JsonLd";
 import { getPost, getPosts } from "@/data";
+import { ldArtigo } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -25,6 +27,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <article className="container-page max-w-3xl py-10">
+      <JsonLd dados={ldArtigo(post)} />
       <Link href="/blog/" className="text-sm font-semibold text-wood-600 hover:underline">
         ← Blog
       </Link>

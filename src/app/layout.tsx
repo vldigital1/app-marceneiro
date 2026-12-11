@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { site } from "@/lib/site";
 import { LANDING } from "@/lib/loja";
+import { URL_BASE } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -14,10 +15,14 @@ const zilla = Zilla_Slab({ subsets: ["latin"], weight: ["600", "700"], variable:
 const cond = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-barlow", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(URL_BASE),
+  // "./" = o próprio endereço da página, sem os filtros (?q=...)
+  alternates: { canonical: "./" },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   title: { default: `${site.name} — ${site.tagline}`, template: `%s | ${site.name}` },
   description: site.description,
-  openGraph: { type: "website", locale: "pt_BR", siteName: site.name },
+  openGraph: { type: "website", locale: "pt_BR", siteName: site.name, images: [{ url: "/og.png", width: 1200, height: 630, alt: site.name }] },
+  twitter: { card: "summary_large_image" },
   manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icone-192.png`, apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icone-192.png` },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },

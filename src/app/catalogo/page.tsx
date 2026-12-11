@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/CatalogView";
 import { GridSkeleton } from "@/components/Skeletons";
 import { getCards } from "@/data";
+import { CATEGORIES } from "@/lib/taxonomy";
 
 export const metadata: Metadata = {
-  title: "Catálogo de projetos",
+  title: "Projetos de móveis com medidas e lista de corte",
   description: "Projetos de marcenaria com lista de corte, materiais e montagem. Filtre por categoria, material, nível e ambiente.",
 };
 
@@ -34,6 +36,34 @@ export default function CatalogoPage() {
       >
         <CatalogView items={items} />
       </Suspense>
+      {/* índice simples: leva o Google (e quem preferir lista) a todos os projetos */}
+      <section className="mt-16">
+        <h2 className="mb-4 text-2xl">Todos os projetos por categoria</h2>
+        <div className="space-y-2">
+          {Object.entries(CATEGORIES)
+            .map(([k, nome]) => ({ k, nome, lista: items.filter((p) => p.category === k) }))
+            .filter((g) => g.lista.length)
+            .map((g) => (
+              <details key={g.k} className="app-card p-4">
+                <summary className="cursor-pointer font-semibold">
+                  {g.nome} ({g.lista.length})
+                </summary>
+                <Link href={`/catalogo/${g.k}/`} prefetch={false} className="mt-3 inline-block text-sm font-semibold text-wood-600 hover:underline">
+                  Ver a página de {g.nome.toLowerCase()} →
+                </Link>
+                <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                  {g.lista.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/projetos/${p.slug}/`} prefetch={false} className="hover:underline">
+                        {p.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -4,22 +4,30 @@ import { withBase } from "@/lib/base";
 import { site } from "@/lib/site";
 import { Logo } from "./Logo";
 import { LOJA } from "@/lib/loja";
+import { REDES } from "@/lib/seo";
 
 export function SiteFooter() {
-  const cats = Object.entries(CATEGORIES).slice(0, 8);
+  const cats = Object.entries(CATEGORIES);
   return (
     <footer className="wood-grain mt-20 text-wood-100/80">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Logo className="text-wood-50" />
           <p className="mt-3 max-w-sm text-sm leading-6">{site.description}</p>
+          <p className="mt-4 flex gap-4 text-sm font-semibold">
+            {REDES.map((r) => (
+              <a key={r.nome} href={r.url} target="_blank" rel="noopener noreferrer" className="hover:text-wood-50">
+                {r.nome}
+              </a>
+            ))}
+          </p>
         </div>
         <div>
           <h3 className="mb-3 text-sm font-semibold tracking-wide text-wood-300 uppercase">Categorias</h3>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm lg:grid-cols-1">
             {cats.map(([k, v]) => (
               <li key={k}>
-                <Link href={`/catalogo?categoria=${k}`} className="hover:text-wood-50">
+                <Link href={`/catalogo/${k}/`} prefetch={false} className="hover:text-wood-50">
                   {v}
                 </Link>
               </li>

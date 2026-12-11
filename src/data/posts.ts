@@ -10,6 +10,64 @@ export type PostDef = {
 
 export const posts: PostDef[] = [
   {
+    slug: "como-fazer-plano-de-corte-mdf",
+    title: "Como fazer plano de corte de MDF: passo a passo com exemplo",
+    excerpt: "Da medida do móvel até a lista para a madeireira: como descontar a espessura, a serra e o refilo, com uma estante de exemplo.",
+    tags: ["plano de corte", "MDF"],
+    publishedAt: "2026-12-11",
+    coverPrompt: "Fotografia de cima de uma chapa de MDF branca riscada a lápis com o desenho das peças, trena e esquadro ao lado, luz natural, sem texto",
+    content: `Plano de corte é o desenho de como as peças do móvel ficam encaixadas na chapa. Ele responde duas perguntas: **quantas chapas comprar** e **em que medida cortar cada peça**.
+
+## 1. Anote a medida final do móvel
+
+Vamos usar uma estante simples de exemplo: **800 mm de largura, 1800 mm de altura e 300 mm de profundidade**, em MDF de 15 mm. Trabalhe sempre em milímetros. Evita vírgula e confusão na madeireira.
+
+## 2. Transforme o móvel em peças
+
+As laterais ficam inteiras, na altura do móvel. O tampo, a base e as prateleiras ficam **entre** as laterais, então é preciso descontar a espessura das duas:
+
+800 − 15 − 15 = **770 mm**
+
+| Peça | Quantidade | Comprimento | Largura |
+|---|---|---|---|
+| Lateral | 2 | 1800 | 300 |
+| Tampo e base | 2 | 770 | 300 |
+| Prateleira | 3 | 770 | 300 |
+
+Esquecer esse desconto é o erro mais comum. O móvel fica 3 cm mais largo do que o vão.
+
+## 3. Desconte a serra e o refilo
+
+- **Serra:** cada corte come de 3 a 4 mm da chapa. Em dez cortes seguidos, são até 4 cm.
+- **Refilo:** a borda da chapa costuma vir batida. Tire cerca de 10 mm de cada lado.
+
+Por isso uma chapa de 2750 × 1830 mm tem, na prática, 2730 × 1810 mm para usar.
+
+## 4. Pense no sentido do veio
+
+No MDF branco a peça pode girar à vontade. No madeirado, não: o desenho da madeira precisa correr no mesmo sentido em todas as peças que aparecem. Isso costuma gastar mais chapa, então avise o cliente no orçamento.
+
+## 5. Encaixe as peças na chapa
+
+Comece pelas maiores e use as sobras para as pequenas. Tente deixar cortes que atravessam a chapa de ponta a ponta: é assim que a esquadrejadeira trabalha.
+
+Fazer isso no papel funciona, mas demora. No [plano de corte grátis do App do Marceneiro](/plano-de-corte/) você digita as peças e o desenho sai na hora, já descontando a serra e o refilo. A estante do exemplo cabe em **uma chapa**, e ainda sobra mais da metade.
+
+## 6. Confira antes de mandar cortar
+
+1. A soma das larguras e espessuras fecha com a medida do móvel?
+2. A quantidade está certa, incluindo as divisórias?
+3. O fundo está em outra lista? Ele usa chapa de outra espessura.
+4. Cada cor e cada espessura tem o seu plano?
+5. Você marcou quais bordas levam fita?
+
+## Cuidado com o vão das prateleiras
+
+Na estante do exemplo o vão é de 77 cm, perto do limite para MDF de 15 mm. Se for guardar livros, use 18 mm ou coloque um apoio no meio. Explicamos em [qual o vão máximo de uma prateleira de MDF](/blog/vao-maximo-prateleira-mdf/).
+
+Não quer começar do zero? Veja os [projetos de prateleira e nicho](/catalogo/prateleiras/) ou os [móveis de cozinha](/catalogo/cozinha/), já com as medidas.`,
+  },
+  {
     slug: "vao-maximo-prateleira-mdf",
     title: "Qual o vão máximo de uma prateleira de MDF sem embarrigar?",
     excerpt: "A regra prática dos 80 cm para MDF 15 mm, o que muda com 18 mm e três jeitos de reforçar quando o vão precisa ser maior.",

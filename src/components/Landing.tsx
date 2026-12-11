@@ -2,6 +2,9 @@
 import Link from "next/link";
 import { withBase } from "@/lib/base";
 import { LINK_PLAY, URL_APP_WEB } from "@/lib/loja";
+import { REDES, ldApp } from "@/lib/seo";
+import { CATEGORIES } from "@/lib/taxonomy";
+import { JsonLd } from "./JsonLd";
 import { Logo } from "./Logo";
 
 const img = (f: string) => withBase(`/landing/${f}`);
@@ -38,6 +41,7 @@ const PERGUNTAS = [
 export function Landing({ projetos, pecas }: { projetos: number; pecas: number }) {
   return (
     <div className="bg-paper text-bark-900">
+      <JsonLd dados={ldApp()} />
       {/* topo */}
       <header className="wood-grain sticky top-0 z-40 border-b border-black/30 text-wood-50">
         <div className="container-page flex h-14 items-center justify-between gap-4 lg:h-16">
@@ -135,8 +139,36 @@ export function Landing({ projetos, pecas }: { projetos: number; pecas: number }
         </div>
       </section>
 
+      {/* links para o conteúdo aberto (e para o Google achar as páginas do app) */}
+      <section className="border-y border-bark-900/10 bg-wood-100 py-14">
+        <div className="container-page">
+          <h2 className="text-3xl sm:text-4xl">Use grátis no navegador</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["/plano-de-corte/", "Plano de corte", "Encaixe as peças na chapa de MDF e veja quantas chapas comprar."],
+              ["/catalogo/", "Projetos de móveis", `${projetos} projetos com medidas. Parte deles é grátis.`],
+              ["/precos-mdf/", "Preço do MDF", "Veja o preço da chapa na sua cidade."],
+              ["/blog/", "Blog de marcenaria", "Dicas de corte, montagem, preço e acabamento."],
+            ].map(([href, t, d]) => (
+              <a key={href} href={URL_APP_WEB + href} className="app-card p-5 transition hover:-translate-y-0.5">
+                <h3 className="text-xl">{t}</h3>
+                <p className="mt-1 text-sm text-bark-700">{d}</p>
+              </a>
+            ))}
+          </div>
+          <h3 className="mt-10 text-xl">Projetos por ambiente</h3>
+          <p className="mt-3 flex flex-wrap gap-2 text-sm">
+            {Object.entries(CATEGORIES).map(([k, v]) => (
+              <a key={k} href={`${URL_APP_WEB}/catalogo/${k}/`} className="rounded-full border border-bark-900/15 bg-white px-3 py-1 hover:border-wood-400">
+                {v}
+              </a>
+            ))}
+          </p>
+        </div>
+      </section>
+
       {/* chamada final */}
-      <section className="container-page pb-16">
+      <section className="container-page py-16">
         <div className="wood-grain rounded-3xl p-8 text-center text-wood-50 sm:p-12">
           <h2 className="text-3xl sm:text-4xl">Baixe agora e comece hoje</h2>
           <p className="mx-auto mt-3 max-w-xl text-wood-100/80">Projetos, orçamento e clientes novos, tudo num app só.</p>
@@ -158,6 +190,11 @@ export function Landing({ projetos, pecas }: { projetos: number; pecas: number }
           <a href={URL_APP_WEB} className="hover:underline">
             Usar no navegador
           </a>
+          {REDES.map((r) => (
+            <a key={r.nome} href={r.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {r.nome}
+            </a>
+          ))}
         </p>
       </footer>
     </div>

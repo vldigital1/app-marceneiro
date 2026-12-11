@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LevelBadge } from "@/components/Badges";
 import { Gallery } from "@/components/Gallery";
+import { JsonLd } from "@/components/JsonLd";
 import { LockedProject, ProjectFull } from "@/components/ProjectFull";
 import { ProjectCard } from "@/components/ProjectCard";
 import { getProject, getProjects, getRelated } from "@/data";
+import { ldTrilha } from "@/lib/seo";
 import { CATEGORIES, ENVIRONMENTS, MATERIALS, costRange, dims, label } from "@/lib/taxonomy";
 
 export const dynamicParams = false;
@@ -17,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = getProject((await params).slug);
   if (!p) return {};
-  return { title: p.title, description: p.summary };
+  return { title: { absolute: `${p.title}: ${p.locked ? "projeto com medidas" : "medidas e lista de corte"}` }, description: p.summary };
 }
 
 export default async function ProjetoPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,12 +30,13 @@ export default async function ProjetoPage({ params }: { params: Promise<{ slug: 
 
   return (
     <article className="container-page py-8">
+      <JsonLd dados={ldTrilha([["Catálogo", "/catalogo/"], [label(CATEGORIES, p.category), `/catalogo/${p.category}/`], [p.title, `/projetos/${p.slug}/`]])} />
       <nav className="mb-6 text-sm text-bark-600" aria-label="Trilha">
         <Link href="/catalogo/" className="hover:text-wood-600">
           Catálogo
         </Link>
         <span className="mx-2">/</span>
-        <Link href={`/catalogo/?categoria=${p.category}`} className="hover:text-wood-600">
+        <Link href={`/catalogo/${p.category}/`} className="hover:text-wood-600">
           {label(CATEGORIES, p.category)}
         </Link>
       </nav>

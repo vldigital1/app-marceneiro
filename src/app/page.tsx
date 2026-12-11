@@ -168,7 +168,7 @@ export default function Home() {
               .map(([k, v]) => (
                 <Link
                   key={k}
-                  href={`/catalogo/?categoria=${k}`}
+                  href={`/catalogo/${k}/`}
                   className="group flex items-center gap-3 rounded-xl border border-bark-900/10 bg-paper p-4 transition hover:-translate-y-0.5 hover:border-wood-400 hover:shadow-(--shadow-card)"
                 >
                   <span className="text-2xl" aria-hidden>
