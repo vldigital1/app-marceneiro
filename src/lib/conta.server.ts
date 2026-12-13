@@ -11,6 +11,7 @@
 //   PLAY_SA_JSON                           → chave da conta de serviço que consulta a Google Play (assinaturas)
 //   PLAY_SKUS                              → ids das assinaturas (padrão: assinatura_mensal,assinatura_anual)
 import { createHash, createHmac, createSign, timingSafeEqual } from "node:crypto";
+import { acessoPix, apagarPixDaConta, listarPix } from "./pix.server";
 
 const EM_PRODUCAO = Boolean(process.env.VERCEL_ENV);
 const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "";
@@ -60,6 +61,14 @@ export async function hget(k: string, f: string): Promise<string | null> {
 export async function hset(k: string, f: string, v: string) {
   if (usaRedis()) await redis(["HSET", k, f, v]);
   else (mem.get(k) ?? mem.set(k, new Map()).get(k)!).set(f, v);
+}
+/** Grava só se o campo ainda não existir (true = gravou agora). Evita aplicar o mesmo pagamento duas vezes. */
+export async function hsetnx(k: string, f: string, v: string): Promise<boolean> {
+  if (usaRedis()) return Number(await redis(["HSETNX", k, f, v])) === 1;
+  const m = mem.get(k) ?? mem.set(k, new Map()).get(k)!;
+  if (m.has(f)) return false;
+  m.set(f, v);
+  return true;
 }
 export async function hdel(k: string, f: string) {
   if (usaRedis()) await redis(["HDEL", k, f]);
@@ -236,6 +245,10 @@ async function calcular(email: string): Promise<Acesso> {
         }
       }
     }
+
+    // Pix pela Stripe (link do WhatsApp): mensal no Pix Automático ou anual
+    const pix = await acessoPix(email);
+    if (pix.liberado) return { liberado: true, motivo: "assinatura", ate: pix.ate ?? null };
   } catch {
     // banco fora do ar: não libera nada por engano
   }
@@ -257,6 +270,7 @@ export async function listarTudo() {
     .map(([email, v]) => ({ email, v: parse<Assin>(v) }))
     .filter((x) => x.v)
     .map(({ email, v }) => ({ email, plano: v!.sku.includes("anual") ? "Anual" : "Mensal", ate: v!.ate }))
+    .concat(await listarPix(hgetall))
     .sort((x, y) => y.ate.localeCompare(x.ate));
   return { cortesias, assinantes };
 }
@@ -280,7 +294,8 @@ export async function removerCortesia(email: string) {
 }
 
 /** Exclusão de conta pedida pelo próprio usuário: apaga cortesia, assinatura e o vínculo da compra.
- *  A assinatura na Google Play continua até a pessoa cancelar lá (Pagamentos e assinaturas). */
+ *  A assinatura na Google Play continua até a pessoa cancelar lá (Pagamentos e assinaturas).
+ *  A do Pix Automático é cancelada na Stripe (o banco para de debitar). */
 export async function excluirRegistrosDaConta(email: string) {
   const e = normEmail(email);
   if (!e) return;
@@ -288,5 +303,6 @@ export async function excluirRegistrosDaConta(email: string) {
   await hdel("assin", e);
   const toks = await hgetall("tok");
   for (const [h, dono] of Object.entries(toks)) if (dono === e) await hdel("tok", h);
+  await apagarPixDaConta(e);
   cache.delete(e);
 }

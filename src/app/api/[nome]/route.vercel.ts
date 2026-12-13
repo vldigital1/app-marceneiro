@@ -9,7 +9,8 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { adminMdf, adminVitrinesComDenuncias, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, denunciarVitrine, excluirDadosDoEmail, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, limparDenuncias, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
-import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
+import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixPago, webhookStripe } from "@/lib/pix.server";
+import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -99,10 +100,53 @@ async function corpo<T>(req: Request): Promise<Partial<T>> {
 }
 
 const DENUNCIAS_IP = new Map<string, number[]>();
+const PIX_IP = new Map<string, number[]>();
 
 async function tratar(req: Request, nome: string) {
+  // ── avisos da Stripe (é isto que libera o app sozinho quando o Pix é pago) ──
+  if (nome === "pix-webhook.php") {
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    const st = await webhookStripe(await req.text(), req.headers.get("stripe-signature") ?? "");
+    return new Response(st === 200 ? '{"recebido":true}' : null, { status: st, headers: { "Content-Type": "application/json" } });
+  }
+
   if (!origemOk(req)) return json({ ok: false, erro: "Origem não autorizada." }, 403);
   const url = new URL(req.url);
+
+  // ── assinatura por Pix (página /assinar, aberta pelo link do WhatsApp, com ou sem login) ──
+  if (nome === "pix.php") {
+    if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
+    if (!pixConfigurado() || !contaAtiva()) return json({ ok: false, erro: "O pagamento por Pix ainda não está configurado." }, 503);
+    const b = await corpo<{ acao: string; id: string; plano: string; email: string; nome: string; cpf: string }>(req);
+    if (b.acao === "status") {
+      const pago = await pixPago(String(b.id ?? ""));
+      return json({ ok: true, pago });
+    }
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "127.0.0.1";
+    const agora = Date.now();
+    const lista = (PIX_IP.get(ip) ?? []).filter((t) => agora - t < 3600e3);
+    if (lista.length >= 12) return json({ ok: false, erro: "Muitas tentativas seguidas. Tente de novo daqui a pouco." }, 429);
+    PIX_IP.set(ip, [...lista, agora]);
+
+    // quem é: a conta logada neste navegador ou o e-mail digitado (o mesmo da conta Google do app)
+    const email = emailDaSessao(req) ?? normEmail(String(b.email ?? ""));
+    if (!email) return json({ ok: false, erro: "Digite o e-mail da conta Google que você usa no App do Marceneiro." }, 400);
+    const cpf = String(b.cpf ?? "").replace(/\D/g, "");
+    if (!cpfValido(cpf)) return json({ ok: false, erro: "Confira o CPF: o banco pede o CPF de quem paga o Pix." }, 400);
+    const nomePagador = String(b.nome ?? "").trim().slice(0, 100);
+    if (nomePagador.length < 3) return json({ ok: false, erro: "Digite o nome de quem vai pagar." }, 400);
+    if ((await acessoDoEmail(email)).liberado) return json({ ok: false, ja_tem: true, erro: "Essa conta já tem o plano ativo. É só abrir o app." }, 409);
+    try {
+      const pedido = { email, nome: nomePagador, cpf, ip, navegador: (req.headers.get("user-agent") ?? "App do Marceneiro").slice(0, 300) };
+      const pix = b.plano === "anual" ? await gerarPixAnual(pedido) : await gerarPixMensal(pedido);
+      return json({ ok: true, ...pix });
+    } catch (e) {
+      console.error("[pix] gerar", e, (e as { stripe?: unknown }).stripe);
+      const msg = String((e as Error).message ?? "");
+      if (/pix/i.test(msg) && /(not|activated|enabled|available)/i.test(msg)) return json({ ok: false, erro: "O Pix ainda não está ativado na conta de pagamento." }, 500);
+      return json({ ok: false, erro: "Não consegui gerar o Pix agora. Tente de novo em instantes." }, 500);
+    }
+  }
 
   if (nome === "status.php") {
     const s = await situacao(req);

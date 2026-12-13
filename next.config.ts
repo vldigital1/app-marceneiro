@@ -11,7 +11,7 @@ const basePath = vercel ? "" : (process.env.BASE_PATH ?? "").replace(/\/$/, "");
 // Tudo o que era do app passa a abrir em loja.appmarceneiro.online.
 const landing = vercel && process.env.NEXT_PUBLIC_LOJA !== "1";
 const APP_URL = "https://loja.appmarceneiro.online";
-const ROTAS_DO_APP = ["catalogo", "projetos", "configurador", "aulas", "orcamento", "membro", "plano-de-corte", "blog", "vitrine", "precos-mdf", "marceneiros", "m", "admin"];
+const ROTAS_DO_APP = ["catalogo", "projetos", "configurador", "aulas", "orcamento", "membro", "plano-de-corte", "blog", "vitrine", "precos-mdf", "marceneiros", "m", "admin", "assinar"];
 
 // domínios autorizados (proteção contra cópia)
 const OFICIAIS = ["appmarceneiro.online", "www.appmarceneiro.online", "loja.appmarceneiro.online", "app-marceneiro-beta.vercel.app", "app-marceneiro-icsj.vercel.app"];
