@@ -10,6 +10,104 @@ export type PostDef = {
 
 export const posts: PostDef[] = [
   {
+    slug: "medidas-padrao-cozinha-planejada",
+    title: "Medidas padrão de cozinha planejada: bancada, balcão e aéreo",
+    excerpt: "Altura da bancada, profundidade do balcão, distância até o aéreo e largura dos módulos: as medidas mais usadas, em uma tabela só.",
+    tags: ["cozinha", "medidas", "projeto"],
+    publishedAt: "2026-12-14",
+    coverPrompt: "Fotografia de uma cozinha planejada em MDF branco e madeirado, bancada de pedra clara, trena aberta medindo a altura da bancada, luz natural, sem texto",
+    content: `Resposta rápida: a bancada pronta fica entre **85 e 92 cm** do chão (90 cm é o mais comum), o balcão tem cerca de **55 a 58 cm** de profundidade de caixa, a pedra fica com **60 cm**, e o aéreo vai **60 a 70 cm** acima da bancada, com **30 a 35 cm** de profundidade.
+
+Essas são medidas de partida. A medida certa é a que serve para quem vai cozinhar e para os aparelhos daquela cozinha.
+
+## Tabela de medidas mais usadas
+
+| Parte | Medida comum | Observação |
+|---|---|---|
+| Altura final da bancada | 85 a 92 cm | 90 cm atende a maioria dos adultos |
+| Rodapé do balcão | 10 a 15 cm | Recuado uns 5 cm para caber a ponta do pé |
+| Profundidade da caixa do balcão | 55 a 58 cm | Já com a porta |
+| Profundidade da pedra | 60 cm | Passa 2 a 3 cm da frente da porta |
+| Distância bancada até o aéreo | 60 a 70 cm | Acima do cooktop siga o manual da coifa |
+| Profundidade do aéreo | 30 a 35 cm | Com 35 cm cabe prato raso grande |
+| Altura do aéreo | 60 a 90 cm | Depende do pé-direito e da altura de quem usa |
+| Corredor entre balcões | 90 a 120 cm | Menos de 90 cm fica apertado para abrir porta e forno |
+
+## Como chegar na altura do balcão
+
+A altura final é a soma de três partes: **rodapé + caixa + pedra**.
+
+Exemplo com uma bancada de 90 cm:
+
+- Rodapé: 10 cm
+- Caixa do balcão: 77 cm
+- Pedra: 3 cm
+- Total: 10 + 77 + 3 = **90 cm**
+
+Se a pedra for de 2 cm, a caixa sobe para 78 cm. Se o rodapé for de 15 cm, a caixa desce para 72 cm. Confirme a espessura da pedra com o marmorista **antes** de cortar as laterais, porque esse centímetro faz diferença.
+
+Para quem é mais alto, dá para subir a bancada até uns 92 cm. Para quem é mais baixo, 85 cm já ajuda. Vale perguntar ao cliente e, se possível, fazer ele simular o movimento de lavar louça numa mesa ou balcão da altura proposta.
+
+## Profundidade: balcão, pedra e aéreo
+
+O balcão tem a caixa com 55 a 58 cm, contando a porta. A pedra padrão de 60 cm passa um pouco da frente da porta. Essa sobra serve para a água pingar fora do MDF e não escorrer pela frente das portas.
+
+No aéreo, 30 cm é o mínimo para guardar copos e mantimentos. Com 35 cm já cabe a maioria dos pratos. Mais fundo do que isso começa a bater a cabeça de quem usa a bancada.
+
+## Distância entre bancada e aéreo
+
+O espaço livre entre a pedra e o fundo do aéreo costuma ficar entre **60 e 70 cm**. Menos que isso atrapalha usar liquidificador, cafeteira e panela alta.
+
+Acima do fogão ou do cooktop, não use número de cabeça. Cada coifa e cada depurador tem a sua distância mínima no manual. Peça o modelo ao cliente e confira antes de fechar o projeto do aéreo dessa parede.
+
+## Largura dos módulos
+
+A cozinha é montada em módulos. As larguras mais usadas são:
+
+| Módulo | Larguras comuns |
+|---|---|
+| Gaveteiro | 40, 45, 50 ou 60 cm |
+| Balcão de 1 porta | 30 a 45 cm |
+| Balcão de 2 portas | 60 a 100 cm |
+| Gabinete de pia | 80, 100 ou 120 cm, conforme a cuba |
+| Aéreo de 1 porta | até uns 45 cm |
+| Aéreo de 2 portas | 60 a 120 cm |
+
+Porta muito larga pesa e tende a ceder com o tempo. Acima de uns 50 cm de largura por porta, prefira dividir em duas.
+
+Para o gabinete de pia, meça a cuba e o sifão antes. A cuba precisa caber entre as laterais e o sifão não pode bater na prateleira. Um exemplo pronto é o [módulo de cozinha 80 cm para gabinete de pia](/projetos/modulo-de-cozinha-80-cm-gabinete-de-pia-branco/).
+
+## Espaço para eletrodomésticos
+
+Aqui a regra é uma só: **a medida vem do manual do aparelho**, não da tabela.
+
+- **Geladeira:** além da largura e da altura, o fabricante pede uma folga nas laterais, em cima e atrás para ventilar. Sem ela o motor trabalha mais.
+- **Forno de embutir e micro-ondas:** o nicho tem medida exata de largura, altura e profundidade, e às vezes pede abertura para ventilação.
+- **Lava-louças:** precisa de vão livre embaixo da bancada e acesso à água e ao esgoto.
+
+Peça os modelos ao cliente antes do projeto. Se ele ainda não comprou, deixe isso escrito no orçamento: troca de aparelho pode mudar o móvel.
+
+## Medindo o vão da cozinha
+
+Antes de aplicar qualquer medida, meça a parede em três alturas (perto do chão, no meio e perto do teto) e use a **menor**. Parede raramente está no esquadro. Deixe uma folga de 1 a 2 cm de cada lado para encaixar o módulo e feche com acabamento.
+
+Anote também onde ficam tomadas, ponto de água, esgoto e gás. Muda o lugar do gabinete de pia e do cooktop.
+
+## Do projeto para o corte
+
+Com as medidas definidas, cada módulo vira uma lista de peças: laterais, base, prateleiras, portas, frentes de gaveta e fundo. Lembre de descontar a espessura das laterais nas peças que ficam entre elas.
+
+Se quiser partir de algo pronto, veja os [projetos de cozinha com medidas](/catalogo/cozinha/), como o [armário aéreo de 80 × 70 cm](/projetos/armario-aereo-80-x-70-cm-mdf-cinza/). E para saber quantas chapas comprar, jogue as peças no [plano de corte grátis](/plano-de-corte/): ele monta o desenho já descontando a serra.
+
+## Resumo
+
+- Bancada pronta: 85 a 92 cm, com 90 cm como padrão.
+- Balcão: caixa de 55 a 58 cm de fundo e pedra de 60 cm.
+- Aéreo: 30 a 35 cm de fundo, 60 a 70 cm acima da bancada.
+- Eletrodomésticos e coifa: sempre pelo manual.
+- Parede: meça em três alturas e use a menor.`,
+  },
+  {
     slug: "como-fazer-plano-de-corte-mdf",
     title: "Como fazer plano de corte de MDF: passo a passo com exemplo",
     excerpt: "Da medida do móvel até a lista para a madeireira: como descontar a espessura, a serra e o refilo, com uma estante de exemplo.",

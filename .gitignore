@@ -26,3 +26,4 @@ docs/play/pacote/
 docs/play/*.zip
 *.keystore
 signing-key-info.txt
+reelmaker_anuncios/

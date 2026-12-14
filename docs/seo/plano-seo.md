@@ -47,7 +47,7 @@ Não vale (e pode prejudicar):
 - Nada vai para o ar sem você aprovar.
 
 ## Próximos posts (um por semana)
-1. Medidas padrão de cozinha planejada (bancada, balcão, aéreo)
+1. ~~Medidas padrão de cozinha planejada (bancada, balcão, aéreo)~~ feito em 14/12/2026 (/blog/medidas-padrao-cozinha-planejada/, não publicado)
 2. Quanto cobrar por um guarda-roupa planejado
 3. MDF, MDP ou compensado: qual usar em cada peça
 4. Espessura de MDF: 6, 15, 18 ou 25 mm

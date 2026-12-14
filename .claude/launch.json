@@ -82,6 +82,35 @@
         "4180"
       ],
       "port": 4180
+    },
+    {
+      "name": "estudio-novela",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "reelmaker_anuncios/serie_tiao/estudio/servidor.py"
+      ],
+      "port": 8830
+    },
+    {
+      "name": "teste-pix",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "VERCEL=1",
+        "NEXT_PUBLIC_LOJA=1",
+        "GOOGLE_CLIENT_ID=teste.apps.googleusercontent.com",
+        "LOGIN_TESTE=1",
+        "STRIPE_SECRET_KEY=sk_test_chave_falsa_local",
+        "STRIPE_WEBHOOK_SECRET=whsec_teste_local",
+        "STRIPE_PRODUTO=prod_teste",
+        "next",
+        "start",
+        "-p",
+        "4181"
+      ],
+      "port": 4181
     }
   ]
 }
