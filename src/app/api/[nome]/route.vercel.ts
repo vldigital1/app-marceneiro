@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { adminMdf, adminVitrinesComDenuncias, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, denunciarVitrine, excluirDadosDoEmail, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, limparDenuncias, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
 import { desinscrever, enviarProxima, inscrever, resumoAvisos } from "@/lib/avisos.server";
 import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixPago, webhookStripe } from "@/lib/pix.server";
-import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
+import { acessoDoEmail, avisoPlay, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -109,6 +109,13 @@ async function tratar(req: Request, nome: string) {
     if (req.method !== "POST") return new Response(null, { status: 405 });
     const st = await webhookStripe(await req.text(), req.headers.get("stripe-signature") ?? "");
     return new Response(st === 200 ? '{"recebido":true}' : null, { status: st, headers: { "Content-Type": "application/json" } });
+  }
+
+  // ── avisos em tempo real da Google Play (reembolso, revogação, cancelamento) ──
+  if (nome === "play-aviso.php") {
+    if (req.method !== "POST") return new Response(null, { status: 405 });
+    const st = await avisoPlay(await req.text(), new URL(req.url).searchParams.get("chave") ?? "");
+    return new Response(null, { status: st });
   }
 
   if (!origemOk(req)) return json({ ok: false, erro: "Origem não autorizada." }, 403);

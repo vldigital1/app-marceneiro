@@ -214,6 +214,41 @@ export async function registrarAssinatura(email: string, sku: string, token: str
   return { ok: true, ate: c.ate };
 }
 
+/** Aviso em tempo real da Google Play (RTDN, via Pub/Sub push em /api/play-aviso.php?chave=...).
+ *  Reembolso (voidedPurchase) tira o acesso na hora; os outros avisos fazem a assinatura ser conferida de novo.
+ *  Devolve o status HTTP: 2xx confirma; 500 faz o Pub/Sub tentar de novo. */
+export async function avisoPlay(corpo: string, chave: string): Promise<number> {
+  const esperada = process.env.PLAY_RTDN_CHAVE ?? "";
+  if (!esperada || !igual(chave, esperada)) return 401;
+  const msg = parse<{ message?: { data?: string } }>(corpo);
+  const d = parse<{ subscriptionNotification?: { purchaseToken?: string; notificationType?: number }; voidedPurchaseNotification?: { purchaseToken?: string }; testNotification?: unknown }>(
+    msg?.message?.data ? Buffer.from(msg.message.data, "base64").toString() : "",
+  );
+  if (!d) return 400;
+  const token = d.voidedPurchaseNotification?.purchaseToken ?? d.subscriptionNotification?.purchaseToken ?? "";
+  if (!token) return 204; // aviso de teste ou de outro tipo
+  try {
+    const email = await hget("tok", hashToken(token));
+    const a = email ? parse<Assin>(await hget("assin", email)) : null;
+    if (!email || !a || a.token !== token) return 204; // compra que não está ligada a nenhuma conta
+    let ate = a.ate;
+    if (d.voidedPurchaseNotification) {
+      ate = new Date().toISOString(); // reembolso ou estorno: acaba agora
+      console.log(`[play] reembolso: acesso retirado de ${hashToken(email).slice(0, 8)}`);
+    } else {
+      const n = await consultarCompra(token);
+      if (!n) return 500; // Google não respondeu: o Pub/Sub manda de novo
+      ate = n.valida ? n.ate : new Date(Math.min(Date.parse(n.ate) || Date.now(), Date.now())).toISOString();
+    }
+    await hset("assin", email, JSON.stringify({ ...a, ate, chk: Date.now() } satisfies Assin));
+    cache.delete(email);
+    return 200;
+  } catch (e) {
+    console.error("[play] aviso em tempo real", e);
+    return 500;
+  }
+}
+
 // ───────────────────────── quem tem acesso ─────────────────────────
 export type Acesso = { liberado: boolean; motivo?: "cortesia" | "assinatura"; ate?: string | null };
 type RegCortesia = { nota?: string; ate?: string | null; criado: string };
@@ -235,15 +270,20 @@ async function calcular(email: string): Promise<Acesso> {
 
     const a = parse<Assin>(await hget("assin", email));
     if (a) {
-      if (Date.parse(a.ate) > Date.now()) return { liberado: true, motivo: "assinatura", ate: a.ate };
-      // venceu: pergunta à Google se renovou (no máximo a cada 10 minutos)
-      if (Date.now() - a.chk > 10 * 60e3) {
-        const n = await consultarCompra(a.token);
+      let emDia = Date.parse(a.ate) > Date.now();
+      // Pergunta à Google: se venceu (renovou?), no máximo a cada 10 min; se ainda está no prazo, 1 vez por dia,
+      // para pegar reembolso ou revogação mesmo sem o aviso em tempo real chegar.
+      if (Date.now() - a.chk > (emDia ? 24 * 3600e3 : 10 * 60e3)) {
+        const n = await consultarCompra(a.token).catch((e) => (console.error("[play] conferência falhou", e), null));
         if (n) {
-          await hset("assin", email, JSON.stringify({ ...a, ate: n.ate, chk: Date.now() } satisfies Assin));
+          const ate = n.valida ? n.ate : new Date(Math.min(Date.parse(n.ate) || Date.now(), Date.now())).toISOString();
+          await hset("assin", email, JSON.stringify({ ...a, ate, chk: Date.now() } satisfies Assin));
           if (n.valida) return { liberado: true, motivo: "assinatura", ate: n.ate };
+          emDia = false; // reembolsada, revogada ou vencida: segue para conferir o Pix
         }
+        // Google fora do ar: mantém o que já sabia (não tira o acesso de quem pagou por um erro de rede)
       }
+      if (emDia) return { liberado: true, motivo: "assinatura", ate: a.ate };
     }
 
     // Pix pela Stripe (link do WhatsApp): mensal no Pix Automático ou anual

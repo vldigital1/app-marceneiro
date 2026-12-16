@@ -23,7 +23,7 @@
 //   pix_pi      id do pagamento anual → e-mail                        (não aplica o mesmo Pix duas vezes)
 //   stripe_cli  e-mail → id do cliente na Stripe
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { hdel, hget, hset, hsetnx, normEmail } from "./conta.server";
+import { hdel, hget, hgetall, hset, hsetnx, normEmail } from "./conta.server";
 
 const VERSAO_PIX = "2026-04-22.dahlia"; // o Pix Automático só existe nesta versão da API
 const APP = "marceneiro"; // marca no metadata: a conta da Stripe pode ter outros produtos (ex.: Neolingo)
@@ -245,6 +245,37 @@ function avisoAutentico(corpo: string, cabecalho: string, segredo: string): bool
   return v1.some((v) => v.length === esperado.length && timingSafeEqual(Buffer.from(v), Buffer.from(esperado)));
 }
 
+/** Reembolso total ou contestação de um Pix: tira o acesso que aquele pagamento deu (uma vez só por pagamento).
+ *  Anual: desconta os 365 dias daquele pagamento. Mensal: cancela a assinatura na Stripe na hora. */
+async function estorno(charge: Obj, contestacao: boolean) {
+  if (!contestacao && !charge.refunded) return; // reembolso parcial: mantém o acesso
+  const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+  if (!piId || !(await hsetnx("pix_estorno", String(piId), new Date().toISOString()))) return; // já tratado
+  const pi = await stripe(`/payment_intents/${piId}`, "GET");
+
+  if (pi.metadata?.app === APP && pi.metadata?.plano === "anual") {
+    const email = normEmail(String(pi.metadata?.email ?? ""));
+    const an = email ? parse<Anual>(await hget("pix_anual", email)) : null;
+    if (!an) return;
+    const ate = new Date(Math.max(Date.now(), (Date.parse(an.ate) || 0) - 365 * 86400e3)).toISOString();
+    await hset("pix_anual", email, JSON.stringify({ ...an, ate, at: new Date().toISOString() } satisfies Anual));
+    console.log(`[pix] ${contestacao ? "contestação" : "reembolso"} do anual ${piId}: acesso ajustado`);
+    return;
+  }
+
+  // mensal: acha a assinatura deste cliente (só as do App do Marceneiro ficam em pix_mensal)
+  const customer = typeof charge.customer === "string" ? charge.customer : charge.customer?.id;
+  if (!customer) return;
+  const todos = await hgetall("pix_mensal");
+  for (const [email, v] of Object.entries(todos)) {
+    const m = parse<Mensal>(v);
+    if (!m || m.customer !== customer || !COM_PLANO.includes(m.status)) continue;
+    await stripe(`/subscriptions/${m.sub}`, "DELETE").catch((e) => console.error("[pix] não consegui cancelar após estorno", e));
+    await hset("pix_mensal", email, JSON.stringify({ ...m, status: "canceled", at: new Date().toISOString() } satisfies Mensal));
+    console.log(`[pix] ${contestacao ? "contestação" : "reembolso"} do mensal ${piId}: assinatura cancelada`);
+  }
+}
+
 /** Trata um aviso da Stripe. Devolve o status HTTP (500 faz a Stripe tentar de novo). */
 export async function webhookStripe(corpo: string, cabecalho: string): Promise<number> {
   const segredo = process.env.STRIPE_WEBHOOK_SECRET;
@@ -263,6 +294,8 @@ export async function webhookStripe(corpo: string, cabecalho: string): Promise<n
       if (subId) await guardarAssinatura(await stripe(`/subscriptions/${subId}`, "GET"));
     } else if (evento.type === "payment_intent.succeeded") {
       if (obj.metadata?.app === APP && obj.metadata?.plano === "anual") await guardarAnual(await stripe(`/payment_intents/${obj.id}`, "GET"));
+    } else if (evento.type === "charge.refunded" || evento.type === "charge.dispute.created") {
+      await estorno(evento.type === "charge.dispute.created" ? await stripe(`/charges/${obj.charge}`, "GET") : obj, evento.type === "charge.dispute.created");
     }
   } catch (e) {
     console.error(`[pix] erro no aviso ${evento.type}`, e);
