@@ -13,7 +13,7 @@ import { desinscrever, enviarProxima, inscrever, resumoAvisos } from "@/lib/avis
 import { calcular, tipoPorId, valoresPadrao } from "@/lib/configurador";
 import { CORES } from "@/lib/configurador-meta";
 import { estimateCost } from "@/data/gen/kit";
-import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixPago, webhookStripe } from "@/lib/pix.server";
+import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixMensalAtivo, pixPago, webhookStripe } from "@/lib/pix.server";
 import { acessoDoEmail, avisoPlay, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
@@ -140,13 +140,21 @@ async function tratar(req: Request, nome: string) {
     PIX_IP.set(ip, [...lista, agora]);
 
     // quem é: a conta logada neste navegador ou o e-mail digitado (o mesmo da conta Google do app)
-    const email = emailDaSessao(req) ?? normEmail(String(b.email ?? ""));
+    const logado = emailDaSessao(req);
+    const email = logado ?? normEmail(String(b.email ?? ""));
     if (!email) return json({ ok: false, erro: "Digite o e-mail da conta Google que você usa no App do Marceneiro." }, 400);
     const cpf = String(b.cpf ?? "").replace(/\D/g, "");
     if (!cpfValido(cpf)) return json({ ok: false, erro: "Confira o CPF: o banco pede o CPF de quem paga o Pix." }, 400);
     const nomePagador = String(b.nome ?? "").trim().slice(0, 100);
     if (nomePagador.length < 3) return json({ ok: false, erro: "Digite o nome de quem vai pagar." }, 400);
-    if ((await acessoDoEmail(email)).liberado) return json({ ok: false, ja_tem: true, erro: "Essa conta já tem o plano ativo. É só abrir o app." }, 409);
+    // "já tem o plano" só aparece para a própria conta logada; para um e-mail digitado, a resposta não pode
+    // contar se aquela pessoa é assinante (senão qualquer um descobre quem assina).
+    const acesso = await acessoDoEmail(email);
+    if (acesso.liberado && logado) return json({ ok: false, ja_tem: true, erro: "Essa conta já tem o plano ativo. É só abrir o app." }, 409);
+    if (acesso.liberado && b.plano !== "anual" && (await pixMensalAtivo(email))) {
+      // não abre uma 2ª assinatura mensal (cobraria duas vezes); a resposta é a mesma de uma falha comum
+      return json({ ok: false, erro: "Não consegui gerar o Pix agora. Tente de novo em instantes." }, 500);
+    }
     try {
       const pedido = { email, nome: nomePagador, cpf, ip, navegador: (req.headers.get("user-agent") ?? "App do Marceneiro").slice(0, 300) };
       const pix = b.plano === "anual" ? await gerarPixAnual(pedido) : await gerarPixMensal(pedido);

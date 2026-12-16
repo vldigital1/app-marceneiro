@@ -100,6 +100,12 @@ export async function acessoPix(email: string): Promise<{ liberado: boolean; ate
   return { liberado: false };
 }
 
+/** Já tem uma assinatura mensal por Pix valendo (para não abrir outra e cobrar duas vezes). */
+export async function pixMensalAtivo(email: string): Promise<boolean> {
+  const m = parse<Mensal>(await hget("pix_mensal", email));
+  return Boolean(m && COM_PLANO.includes(m.status));
+}
+
 const data = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
 
 /** Salva o estado da assinatura mensal (só as do App do Marceneiro). Devolve o e-mail se for nossa. */
