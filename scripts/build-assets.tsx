@@ -6,6 +6,7 @@ import { Document, Image, Page, StyleSheet, Text, View, renderToFile } from "@re
 import { Resvg } from "@resvg/resvg-js";
 import { getProjects, lookResolverFor, projectDefs, projetoParaServidor } from "../src/data";
 import { getFamilias, variacoesDaFamilia } from "../src/data/familias";
+import { gerarConfiguradorMeta } from "./gerar-configurador-meta";
 import { MODULOS } from "../src/content/curso";
 import { VIDEOS } from "../src/content/videos";
 import { TIPOS, calcular, valoresPadrao } from "../src/lib/configurador";
@@ -199,6 +200,8 @@ function limpar(dir: string) {
 }
 
 async function main() {
+  // parte do Sob medida que o navegador pode ver (o cálculo das peças fica só no servidor)
+  console.log("Sob medida (meta):", gerarConfiguradorMeta(), "tipos");
   const root = process.cwd();
   const pub = (...p: string[]) => join(root, "public", ...p);
   const base = (process.env.BASE_PATH ?? "").replace(/\/$/, "");

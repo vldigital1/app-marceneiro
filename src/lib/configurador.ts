@@ -1,41 +1,14 @@
-// Configurador de móveis sob medida: tudo aqui é puro (roda no navegador).
+// Configurador de móveis sob medida: SÓ NO SERVIDOR (API /api/sob-medida.php e build). Não importe em componentes "use client":
+// o navegador usa configurador-meta.ts.
 // Cada tipo recebe as medidas do cliente e devolve as peças 3D; lista de corte,
 // ferragens e conferência de medidas saem dessas mesmas peças.
 import { cutFromParts } from "@/data/gen/kit";
 import type { Cut, MaterialDef } from "@/data/types";
 import { DEFAULT_SHEET, packPieces } from "./cutting/packer";
 import { bounds, bx, carcass, openBox, pieceDims, table, type Part } from "./model3d";
-import { LOOKS } from "./render3d";
 
-export type Valores = Record<string, number | string | boolean>;
-
-export type Param =
-  | { key: string; label: string; kind: "mm"; min: number; max: number; step?: number; def: number }
-  | { key: string; label: string; kind: "count"; min: number; max: number; def: number }
-  | { key: string; label: string; kind: "select"; options: { value: string; label: string }[]; def: string }
-  | { key: string; label: string; kind: "toggle"; def: boolean };
-
-export type Cor = { look: string; nome: string };
-
-/** Paleta de chapas (MDF BP) — a mesma para caixa e frentes. */
-export const CORES: Cor[] = [
-  { look: "branco", nome: "Branco" },
-  { look: "offwhite", nome: "Off-white" },
-  { look: "cristal", nome: "Cinza cristal" },
-  { look: "grafite", nome: "Grafite" },
-  { look: "preto", nome: "Preto" },
-  { look: "louro", nome: "Louro freijó" },
-  { look: "carvalho", nome: "Carvalho" },
-  { look: "mel", nome: "Mel" },
-  { look: "nogueira", nome: "Nogueira" },
-  { look: "salvia", nome: "Sálvia" },
-  { look: "oliva", nome: "Verde oliva" },
-  { look: "petroleo", nome: "Azul petróleo" },
-  { look: "marinho", nome: "Azul marinho" },
-  { look: "mostarda", nome: "Mostarda" },
-  { look: "rosa", nome: "Rosa antigo" },
-];
-export const corHex = (look: string) => LOOKS[look]?.base ?? "#ccc";
+import { CORES, corHex, normalizar, valoresPadrao, type Cor, type Param, type Valores } from "./configurador-meta";
+export { CORES, corHex, normalizar, valoresPadrao, type Cor, type Param, type Valores };
 const corNome = (look: string) => CORES.find((c) => c.look === look)?.nome ?? look;
 
 export const MADEIRAS = [
@@ -471,20 +444,6 @@ export const TIPOS: Tipo[] = [
 ];
 
 export const tipoPorId = (id: string) => TIPOS.find((t) => t.id === id);
-
-export const valoresPadrao = (tipo: Tipo): Valores => Object.fromEntries(tipo.params.map((p) => [p.key, p.def]));
-
-/** Mantém cada valor dentro da faixa permitida. */
-export function normalizar(tipo: Tipo, v: Valores): Valores {
-  const out: Valores = {};
-  for (const p of tipo.params) {
-    const raw = v[p.key] ?? p.def;
-    if (p.kind === "mm" || p.kind === "count") out[p.key] = Math.min(p.max, Math.max(p.min, Math.round(Number(raw) || p.def)));
-    else if (p.kind === "toggle") out[p.key] = Boolean(raw);
-    else out[p.key] = p.options.some((o) => o.value === String(raw)) ? String(raw) : p.def;
-  }
-  return out;
-}
 
 const dobradicas = (h: number) => (h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2400 ? 4 : 5);
 

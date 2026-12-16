@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 
 export type ProgressEntry = { status: "em_progresso" | "concluido"; steps: number[]; startedAt: string };
 /** Projeto do configurador salvo para um cliente/obra */
-export type SavedConfig = { id: string; tipo: string; tipoNome: string; cliente: string; valores: Record<string, number | string | boolean>; caixa: string; frente: string; dims: [number, number, number]; data: string };
+export type SavedConfig = { id: string; tipo: string; tipoNome: string; cliente: string; valores: Record<string, number | string | boolean>; caixa: string; frente: string; dims: [number, number, number]; data: string; /** custo do material (máx.) calculado no servidor ao salvar */ custo?: number };
 export type WorkshopState = { favorites: string[]; progress: Record<string, ProgressEntry>; salvos: SavedConfig[] };
 
 const KEY = "veio-plano:oficina:v1";

@@ -10,6 +10,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { adminMdf, adminVitrinesComDenuncias, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, denunciarVitrine, excluirDadosDoEmail, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, limparDenuncias, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
 import { desinscrever, enviarProxima, inscrever, resumoAvisos } from "@/lib/avisos.server";
+import { calcular, tipoPorId, valoresPadrao } from "@/lib/configurador";
+import { CORES } from "@/lib/configurador-meta";
+import { estimateCost } from "@/data/gen/kit";
 import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixPago, webhookStripe } from "@/lib/pix.server";
 import { acessoDoEmail, avisoPlay, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
@@ -154,6 +157,23 @@ async function tratar(req: Request, nome: string) {
       if (/pix/i.test(msg) && /(not|activated|enabled|available)/i.test(msg)) return json({ ok: false, erro: "O Pix ainda não está ativado na conta de pagamento." }, 500);
       return json({ ok: false, erro: "Não consegui gerar o Pix agora. Tente de novo em instantes." }, 500);
     }
+  }
+
+  // ── Sob medida: o cálculo das peças só sai daqui, e completo só para quem tem o app liberado ──
+  if (nome === "sob-medida.php") {
+    if (req.method !== "POST") return json({ ok: false }, 405);
+    const b = await corpo<{ tipo: string; v: Record<string, number | string | boolean>; cx: string; fr: string }>(req);
+    const tipo = tipoPorId(String(b.tipo ?? ""));
+    if (!tipo) return json({ ok: false, erro: "Móvel não encontrado." }, 400);
+    const cor = (c: unknown, padrao: string) => (CORES.some((x) => x.look === c) ? String(c) : padrao);
+    const cx = cor(b.cx, tipo.coresPadrao[0]);
+    const fr = cor(b.fr, tipo.coresPadrao[1]);
+    const completo = LOJA ? await liberado(req) : tipo.livre || (await liberado(req));
+    // sem acesso: só a prévia 3D do modelo padrão (sem lista de corte, ferragens nem custo)
+    const r = calcular(tipo, completo && b.v && typeof b.v === "object" ? b.v : valoresPadrao(tipo), cx, fr);
+    const base = { completo, parts: r.parts, materials: r.materials.map((m) => ({ key: m.key, look: m.look })), dims: r.dims };
+    if (!completo) return json({ ...base, avisos: [], cut: [], hardware: [], grupos: [], custo: 0 });
+    return json({ ...base, avisos: r.avisos, cut: r.cut, hardware: r.hardware, grupos: r.grupos, custo: estimateCost(r.materials, r.cut, 0)[1] });
   }
 
   if (nome === "status.php") {

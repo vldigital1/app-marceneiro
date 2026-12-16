@@ -3,9 +3,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAcesso } from "@/lib/acesso";
+import { api, useAcesso } from "@/lib/acesso";
 import { withBase } from "@/lib/base";
-import { CORES, calcular, corHex, normalizar, tipoPorId, valoresPadrao, type Valores } from "@/lib/configurador";
+import { CORES, corHex, normalizar, tipoMetaPorId, valoresPadrao, type ResultadoSobMedida, type Valores } from "@/lib/configurador-meta";
 import { DEFAULT_CAMERA, LOOKS, renderAssembled } from "@/lib/render3d";
 import { workshop } from "@/lib/workshop";
 import { UnlockBox } from "./UnlockBox";
@@ -68,7 +68,7 @@ function Swatches({ label, value, onChange }: { label: string; value: string; on
 }
 
 export function Configurator({ tipoId }: { tipoId: string }) {
-  const tipo = tipoPorId(tipoId)!;
+  const tipo = tipoMetaPorId(tipoId)!;
   const padrao: Estado = { v: valoresPadrao(tipo), cx: tipo.coresPadrao[0], fr: tipo.coresPadrao[1] };
   const [st, setSt] = useState<Estado>(padrao);
   const [cam, setCam] = useState(DEFAULT_CAMERA);
@@ -86,12 +86,36 @@ export function Configurator({ tipoId }: { tipoId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const res = useMemo(() => calcular(tipo, st.v, st.cx, st.fr), [tipo, st]);
+  // as peças vêm do servidor (que confere o acesso); enquanto chega a nova, fica a anterior na tela
+  const [res, setRes] = useState<ResultadoSobMedida>({ completo: false, parts: [], materials: [], dims: [0, 0, 0], avisos: [], cut: [], hardware: [], grupos: [], custo: 0 });
+  const [carregou, setCarregou] = useState(false);
+  useEffect(() => {
+    const ctl = new AbortController();
+    const t = setTimeout(
+      async () => {
+        try {
+          const r = await fetch(api("sob-medida.php"), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo.id, v: st.v, cx: st.cx, fr: st.fr }), signal: ctl.signal });
+          if (r.ok) {
+            setRes((await r.json()) as ResultadoSobMedida);
+            setCarregou(true);
+          }
+        } catch {
+          /* trocou de medida antes de responder, ou sem internet: mantém a última */
+        }
+      },
+      carregou ? 180 : 0,
+    );
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tipo.id, st, acesso.liberado]);
   const lookOf = useMemo(() => {
     const map = new Map(res.materials.map((m) => [m.key, m.look]));
     return (k: string) => LOOKS[map.get(k) ?? k] ?? LOOKS.pinus;
   }, [res]);
-  const svg = useMemo(() => renderAssembled(res.parts, lookOf, 800, 600, { th: cam.th, ph: cam.ph, dims: true, id: "cfg", frame: false, claro: true }), [res, lookOf, cam]);
+  const svg = useMemo(() => (!res.parts.length ? "" : renderAssembled(res.parts, lookOf, 800, 600, { th: cam.th, ph: cam.ph, dims: true, id: "cfg", frame: false, claro: true })), [res, lookOf, cam]);
 
   // arrastar para girar
   const drag = useRef<{ x: number; y: number; th: number; ph: number } | null>(null);
@@ -120,7 +144,7 @@ export function Configurator({ tipoId }: { tipoId: string }) {
 
   const salvar = () => {
     if (!cliente.trim()) return;
-    workshop.salvar({ tipo: tipo.id, tipoNome: tipo.nome, cliente: cliente.trim(), valores: st.v, caixa: st.cx, frente: st.fr, dims: res.dims });
+    workshop.salvar({ tipo: tipo.id, tipoNome: tipo.nome, cliente: cliente.trim(), valores: st.v, caixa: st.cx, frente: st.fr, dims: res.dims, custo: res.custo });
     setSalvo(true);
     history.replaceState(null, "", `#c=${encode(st)}`);
   };

@@ -2,8 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { estimateCost } from "@/data/gen/kit";
-import { CORES, TIPOS, calcular } from "@/lib/configurador";
+import { CORES } from "@/lib/configurador-meta";
 import { baixar, compartilhar, gerarImagem, gerarPdf } from "@/lib/exportar-orcamento";
 import { brl, dataBR, EMPRESA_VAZIA, novoId, orc, PAGAMENTOS, soDigitos, TEMPLATES, totais, useOrcamentos, type Cliente, type Empresa, type Item, type Orcamento, type Status } from "@/lib/orcamentos";
 import { useWorkshop } from "@/lib/workshop";
@@ -325,13 +324,7 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
 
   // móveis salvos no Sob medida, com preço sugerido (material estimado × 2,5)
   const moveisSalvos = salvos.map((s) => {
-    const tipo = TIPOS.find((t) => t.id === s.tipo);
-    let custo = 0;
-    try {
-      if (tipo) custo = estimateCost(calcular(tipo, s.valores, s.caixa, s.frente).materials, calcular(tipo, s.valores, s.caixa, s.frente).cut, 0)[1];
-    } catch {
-      custo = 0;
-    }
+    const custo = s.custo ?? 0; // calculado no servidor quando o móvel foi salvo no Sob medida
     const cor = (k: string) => CORES.find((c) => c.look === k)?.nome ?? k;
     const [h, w, d] = s.dims;
     return {
@@ -344,16 +337,8 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
 
   const doSobMedida = (id: string) => {
     const s = salvos.find((x) => x.id === id);
-    const tipo = s && TIPOS.find((t) => t.id === s.tipo);
-    if (!s || !tipo) return;
-    let custo = 0;
-    try {
-      const r = calcular(tipo, s.valores, s.caixa, s.frente);
-      const [, max] = estimateCost(r.materials, r.cut, 0);
-      custo = max;
-    } catch {
-      custo = 0;
-    }
+    if (!s) return;
+    const custo = s.custo ?? 0;
     const cor = (k: string) => CORES.find((c) => c.look === k)?.nome ?? k;
     const [h, w, d] = s.dims;
     addItem({

@@ -1,0 +1,869 @@
+[
+ {
+  "id": "guarda-roupa",
+  "nome": "Guarda-roupa",
+  "descricao": "Colunas largas, cabideiro com maleiro na primeira coluna e prateleiras nas outras. Portas de abrir em toda a frente.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 1400,
+    "max": 2700,
+    "step": 10,
+    "def": 1800
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 1900,
+    "max": 2600,
+    "step": 10,
+    "def": 2300
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 500,
+    "max": 650,
+    "step": 10,
+    "def": 580
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "18"
+   },
+   {
+    "key": "cols",
+    "label": "Colunas",
+    "kind": "count",
+    "min": 2,
+    "max": 4,
+    "def": 2
+   },
+   {
+    "key": "prat",
+    "label": "Prateleiras por coluna",
+    "kind": "count",
+    "min": 2,
+    "max": 9,
+    "def": 7
+   },
+   {
+    "key": "portas",
+    "label": "Portas",
+    "kind": "count",
+    "min": 2,
+    "max": 8,
+    "def": 3
+   },
+   {
+    "key": "gav",
+    "label": "Gavetas na base",
+    "kind": "count",
+    "min": 0,
+    "max": 3,
+    "def": 0
+   }
+  ],
+  "coresPadrao": [
+   "offwhite",
+   "cristal"
+  ]
+ },
+ {
+  "id": "armario",
+  "nome": "Armário com portas",
+  "descricao": "Armário de despensa, lavanderia ou escritório: colunas com prateleiras e portas na frente toda.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 400,
+    "max": 1600,
+    "step": 10,
+    "def": 800
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 600,
+    "max": 2200,
+    "step": 10,
+    "def": 1800
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 300,
+    "max": 600,
+    "step": 10,
+    "def": 450
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "18"
+   },
+   {
+    "key": "cols",
+    "label": "Colunas",
+    "kind": "count",
+    "min": 1,
+    "max": 3,
+    "def": 1
+   },
+   {
+    "key": "prat",
+    "label": "Prateleiras por coluna",
+    "kind": "count",
+    "min": 0,
+    "max": 8,
+    "def": 4
+   },
+   {
+    "key": "portas",
+    "label": "Portas",
+    "kind": "count",
+    "min": 0,
+    "max": 6,
+    "def": 2
+   },
+   {
+    "key": "base",
+    "label": "Base",
+    "kind": "select",
+    "options": [
+     {
+      "value": "rodape",
+      "label": "Rodapé recuado"
+     },
+     {
+      "value": "pes",
+      "label": "Pés metálicos 15 cm"
+     }
+    ],
+    "def": "rodape"
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "carvalho"
+  ]
+ },
+ {
+  "id": "estante",
+  "nome": "Estante aberta",
+  "descricao": "Estante de livros ou divisória de ambiente, com colunas e prateleiras fixas.",
+  "livre": true,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 400,
+    "max": 2000,
+    "step": 10,
+    "def": 900
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 400,
+    "max": 2400,
+    "step": 10,
+    "def": 1800
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 200,
+    "max": 450,
+    "step": 10,
+    "def": 300
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "18"
+   },
+   {
+    "key": "cols",
+    "label": "Colunas",
+    "kind": "count",
+    "min": 1,
+    "max": 5,
+    "def": 2
+   },
+   {
+    "key": "prat",
+    "label": "Prateleiras por coluna",
+    "kind": "count",
+    "min": 1,
+    "max": 10,
+    "def": 4
+   },
+   {
+    "key": "fundo",
+    "label": "Fundo fechado",
+    "kind": "toggle",
+    "def": true
+   }
+  ],
+  "coresPadrao": [
+   "carvalho",
+   "carvalho"
+  ]
+ },
+ {
+  "id": "nicho",
+  "nome": "Nicho de parede",
+  "descricao": "Nicho flutuante com divisórias, fixado por suporte invisível.",
+  "livre": true,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 200,
+    "max": 1500,
+    "step": 10,
+    "def": 600
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 200,
+    "max": 800,
+    "step": 10,
+    "def": 300
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 100,
+    "max": 400,
+    "step": 10,
+    "def": 200
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "15"
+   },
+   {
+    "key": "div",
+    "label": "Divisórias",
+    "kind": "count",
+    "min": 0,
+    "max": 5,
+    "def": 1
+   },
+   {
+    "key": "fundo",
+    "label": "Fundo fechado",
+    "kind": "toggle",
+    "def": false
+   }
+  ],
+  "coresPadrao": [
+   "preto",
+   "preto"
+  ]
+ },
+ {
+  "id": "comoda",
+  "nome": "Cômoda / gaveteiro",
+  "descricao": "Gavetas com corrediça telescópica em uma ou mais colunas, sobre rodapé ou pés.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 400,
+    "max": 1800,
+    "step": 10,
+    "def": 900
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 500,
+    "max": 1300,
+    "step": 10,
+    "def": 850
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 350,
+    "max": 550,
+    "step": 10,
+    "def": 450
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "18"
+   },
+   {
+    "key": "cols",
+    "label": "Colunas",
+    "kind": "count",
+    "min": 1,
+    "max": 3,
+    "def": 1
+   },
+   {
+    "key": "gav",
+    "label": "Gavetas por coluna",
+    "kind": "count",
+    "min": 2,
+    "max": 8,
+    "def": 4
+   },
+   {
+    "key": "pes",
+    "label": "Pés metálicos",
+    "kind": "toggle",
+    "def": false
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "louro"
+  ]
+ },
+ {
+  "id": "rack",
+  "nome": "Rack de TV",
+  "descricao": "Rack com nichos e portas nas pontas, abertura por fecho toque.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 900,
+    "max": 2400,
+    "step": 10,
+    "def": 1600
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 350,
+    "max": 700,
+    "step": 10,
+    "def": 500
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 300,
+    "max": 500,
+    "step": 10,
+    "def": 400
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "18"
+   },
+   {
+    "key": "cols",
+    "label": "Vãos",
+    "kind": "count",
+    "min": 2,
+    "max": 5,
+    "def": 3
+   },
+   {
+    "key": "portas",
+    "label": "Vãos com porta",
+    "kind": "count",
+    "min": 0,
+    "max": 5,
+    "def": 2
+   },
+   {
+    "key": "pes",
+    "label": "Pés metálicos 12 cm",
+    "kind": "toggle",
+    "def": true
+   }
+  ],
+  "coresPadrao": [
+   "carvalho",
+   "grafite"
+  ]
+ },
+ {
+  "id": "sapateira",
+  "nome": "Sapateira",
+  "descricao": "Níveis de 19 cm (altura de tênis), aberta ou com portas.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 400,
+    "max": 1200,
+    "step": 10,
+    "def": 800
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 400,
+    "max": 1800,
+    "step": 10,
+    "def": 1000
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 300,
+    "max": 400,
+    "step": 10,
+    "def": 350
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "15"
+   },
+   {
+    "key": "niveis",
+    "label": "Níveis",
+    "kind": "count",
+    "min": 2,
+    "max": 10,
+    "def": 5
+   },
+   {
+    "key": "portas",
+    "label": "Portas",
+    "kind": "count",
+    "min": 0,
+    "max": 4,
+    "def": 2
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "branco"
+  ]
+ },
+ {
+  "id": "aereo",
+  "nome": "Armário aéreo",
+  "descricao": "Aéreo de cozinha ou lavanderia, pendurado em suporte regulável.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 300,
+    "max": 2000,
+    "step": 10,
+    "def": 1200
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 300,
+    "max": 1000,
+    "step": 10,
+    "def": 700
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 280,
+    "max": 400,
+    "step": 10,
+    "def": 330
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "15"
+   },
+   {
+    "key": "portas",
+    "label": "Portas",
+    "kind": "count",
+    "min": 1,
+    "max": 6,
+    "def": 3
+   },
+   {
+    "key": "prat",
+    "label": "Prateleiras",
+    "kind": "count",
+    "min": 0,
+    "max": 3,
+    "def": 1
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "salvia"
+  ]
+ },
+ {
+  "id": "gabinete-cozinha",
+  "nome": "Módulo de cozinha (base)",
+  "descricao": "Módulo inferior com gavetas em cima e portas embaixo, sobre pés reguláveis de 10 cm.",
+  "livre": false,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "W",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 300,
+    "max": 1200,
+    "step": 10,
+    "def": 800
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 450,
+    "max": 600,
+    "step": 10,
+    "def": 580
+   },
+   {
+    "key": "gav",
+    "label": "Gavetas",
+    "kind": "count",
+    "min": 0,
+    "max": 4,
+    "def": 1
+   },
+   {
+    "key": "portas",
+    "label": "Portas",
+    "kind": "count",
+    "min": 0,
+    "max": 2,
+    "def": 2
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "grafite"
+  ]
+ },
+ {
+  "id": "mesa",
+  "nome": "Mesa de madeira",
+  "descricao": "Mesa de centro, lateral ou de jantar com tampo de réguas coladas e prateleira opcional.",
+  "livre": true,
+  "usaCores": false,
+  "params": [
+   {
+    "key": "W",
+    "label": "Comprimento",
+    "kind": "mm",
+    "min": 400,
+    "max": 2200,
+    "step": 10,
+    "def": 1200
+   },
+   {
+    "key": "D",
+    "label": "Largura",
+    "kind": "mm",
+    "min": 350,
+    "max": 1000,
+    "step": 10,
+    "def": 800
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 350,
+    "max": 780,
+    "step": 10,
+    "def": 760
+   },
+   {
+    "key": "madeira",
+    "label": "Madeira",
+    "kind": "select",
+    "options": [
+     {
+      "value": "pinus",
+      "label": "Pinus"
+     },
+     {
+      "value": "tauari",
+      "label": "Tauari"
+     },
+     {
+      "value": "cambara",
+      "label": "Cambará (área externa)"
+     }
+    ],
+    "def": "pinus"
+   },
+   {
+    "key": "reguas",
+    "label": "Réguas no tampo",
+    "kind": "count",
+    "min": 1,
+    "max": 8,
+    "def": 5
+   },
+   {
+    "key": "prat",
+    "label": "Prateleira embaixo",
+    "kind": "toggle",
+    "def": false
+   }
+  ],
+  "coresPadrao": [
+   "pinus",
+   "pinus"
+  ]
+ },
+ {
+  "id": "banco",
+  "nome": "Banco de madeira",
+  "descricao": "Banco ou banqueta alta com travessas baixas — para entrada, mesa ou balcão.",
+  "livre": true,
+  "usaCores": false,
+  "params": [
+   {
+    "key": "W",
+    "label": "Comprimento",
+    "kind": "mm",
+    "min": 300,
+    "max": 2000,
+    "step": 10,
+    "def": 1200
+   },
+   {
+    "key": "H",
+    "label": "Altura",
+    "kind": "mm",
+    "min": 250,
+    "max": 800,
+    "step": 10,
+    "def": 450
+   },
+   {
+    "key": "D",
+    "label": "Profundidade",
+    "kind": "mm",
+    "min": 280,
+    "max": 450,
+    "step": 10,
+    "def": 350
+   },
+   {
+    "key": "madeira",
+    "label": "Madeira",
+    "kind": "select",
+    "options": [
+     {
+      "value": "pinus",
+      "label": "Pinus"
+     },
+     {
+      "value": "tauari",
+      "label": "Tauari"
+     },
+     {
+      "value": "cambara",
+      "label": "Cambará (área externa)"
+     }
+    ],
+    "def": "pinus"
+   }
+  ],
+  "coresPadrao": [
+   "pinus",
+   "pinus"
+  ]
+ },
+ {
+  "id": "cubos",
+  "nome": "Estante de cubos",
+  "descricao": "Nichos de 33 cm na medida das caixas de tecido do mercado — funciona em pé ou deitada.",
+  "livre": true,
+  "usaCores": true,
+  "params": [
+   {
+    "key": "cols",
+    "label": "Colunas",
+    "kind": "count",
+    "min": 1,
+    "max": 6,
+    "def": 3
+   },
+   {
+    "key": "rows",
+    "label": "Linhas",
+    "kind": "count",
+    "min": 1,
+    "max": 6,
+    "def": 3
+   },
+   {
+    "key": "cubo",
+    "label": "Vão do cubo",
+    "kind": "mm",
+    "min": 250,
+    "max": 400,
+    "step": 5,
+    "def": 330
+   },
+   {
+    "key": "t",
+    "label": "Espessura",
+    "kind": "select",
+    "options": [
+     {
+      "value": "15",
+      "label": "MDF 15 mm"
+     },
+     {
+      "value": "18",
+      "label": "MDF 18 mm"
+     }
+    ],
+    "def": "15"
+   }
+  ],
+  "coresPadrao": [
+   "branco",
+   "branco"
+  ]
+ }
+]
