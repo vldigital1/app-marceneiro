@@ -37,7 +37,7 @@ export function PainelInicio({ projetos }: { projetos: number }) {
             {empresa.nome ? empresa.nome : "O que vamos fazer hoje?"}
           </h1>
           <p className="mt-1 text-sm text-wood-100/75">
-            {projetos} projetos, orçamento, vitrine e plano de corte num só app.
+            {projetos.toLocaleString("pt-BR")} projetos, orçamento, vitrine e plano de corte num só app.
           </p>
           <div className="mt-5">
             <SearchBox size="md" />

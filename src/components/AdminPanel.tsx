@@ -155,6 +155,51 @@ function Assinantes({ dados }: { dados: Resposta | null }) {
   );
 }
 
+// ───────────────────────────── Notificações no celular ─────────────────────────────
+type ResumoAvisos = { inscritos: number; proxima: { titulo: string; texto: string }; indice: number; total: number; ultimo: string | null; configurado: boolean; enviados?: number; erro?: string };
+function NotificacoesCelular() {
+  const [r, setR] = useState<ResumoAvisos | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
+  useEffect(() => {
+    void chamar({ acao: "avisos" }).then((x) => setR(x as unknown as ResumoAvisos));
+  }, []);
+  const enviar = async () => {
+    if (!r || !confirm(`Mandar agora para ${r.inscritos} aparelho(s)?\n\n${r.proxima.titulo}\n${r.proxima.texto}`)) return;
+    setEnviando(true);
+    const x = (await chamar({ acao: "avisos-enviar" })) as unknown as ResumoAvisos;
+    setR(x);
+    setMsg(x.erro ? { tipo: "erro", texto: x.erro } : { tipo: "ok", texto: `Enviado para ${x.enviados ?? 0} aparelho(s).` });
+    setEnviando(false);
+  };
+  const ultimo = r?.ultimo ? (JSON.parse(r.ultimo) as { em: string; titulo: string; enviados: number }) : null;
+  return (
+    <section className={caixa}>
+      <h2 className="font-display text-xl text-bark-900">Notificações no celular</h2>
+      <p className="mt-1 text-sm text-bark-700">Sai sozinha segunda, quarta e sexta às 19h (banco em src/content/notificacoes.ts). Quem ativou os avisos no app recebe.</p>
+      {!r ? (
+        <div className="mt-4 h-16 animate-pulse rounded-xl bg-wood-100" />
+      ) : (
+        <>
+          {!r.configurado && <p className="mt-3 text-sm font-semibold text-red-500">Faltam as chaves VAPID na Vercel: o envio ainda não funciona.</p>}
+          <p className="mt-3 text-sm text-bark-800">
+            <strong className="num">{r.inscritos}</strong> aparelho(s) com avisos ligados · próxima: {r.indice + 1} de {r.total}
+          </p>
+          <div className="mt-3 rounded-xl border border-bark-900/10 bg-white p-4">
+            <p className="font-semibold text-bark-900">{r.proxima.titulo}</p>
+            <p className="text-sm text-bark-700">{r.proxima.texto}</p>
+          </div>
+          {ultimo && <p className="mt-2 text-xs text-bark-600">Última: {ultimo.titulo} · {dia(ultimo.em)} · {ultimo.enviados} enviados</p>}
+          <button type="button" disabled={enviando || !r.configurado} onClick={() => void enviar()} className="mt-4 rounded-xl bg-bark-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
+            {enviando ? "Enviando…" : "Enviar a próxima agora"}
+          </button>
+          <Aviso msg={msg} />
+        </>
+      )}
+    </section>
+  );
+}
+
 // ───────────────────────────── Avisos ─────────────────────────────
 function Avisos({ cfg, salvar }: { cfg: ConfigApp; salvar: (c: Partial<ConfigApp>) => Promise<Msg> }) {
   const [aviso, setAviso] = useState(cfg.aviso);
@@ -162,6 +207,7 @@ function Avisos({ cfg, salvar }: { cfg: ConfigApp; salvar: (c: Partial<ConfigApp
   const [msg, setMsg] = useState<Msg>(null);
   return (
     <div className="space-y-6">
+      <NotificacoesCelular />
       <section className={caixa}>
         <h2 className="font-display text-xl text-bark-900">Lançamento grátis</h2>
         <p className="mt-1 text-sm text-bark-700">Enquanto estiver ligado, todo mundo no app da loja usa tudo sem pagar. Desligue para começar a cobrar a assinatura (catálogo, aulas e plano de corte básico continuam grátis).</p>

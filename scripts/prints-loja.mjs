@@ -97,7 +97,7 @@ const exemplo = {
 const SO = process.env.SO;
 try {
   if (SO === "plano") {
-    await abrir("/plano-de-corte/", 4000);
+    await abrir(BASE.includes("localhost") ? "/plano-de-corte/index.html" : "/plano-de-corte/", 4000);
     await js("(() => { document.getElementById('example')?.click(); return true; })()");
     await dormir(1500);
     await js("(() => { const e = document.getElementById('sheets'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 160); return true; })()");
@@ -117,6 +117,8 @@ try {
   await foto("03-projeto");
   await js("(() => { const h = [...document.querySelectorAll('h2')].find((x) => /Lista de corte/i.test(x.textContent)); if (h) window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 80); return true; })()");
   await foto("04-lista-de-corte");
+  await js("(() => { document.documentElement.style.scrollBehavior = 'auto'; const s = document.getElementById('medidas'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 70); return true; })()");
+  await foto("12-variacoes");
 
   await abrir("/configurador/guarda-roupa/", 5000);
   await js("window.scrollTo(0, 150); true");
@@ -133,7 +135,7 @@ try {
   await js("(() => { const h = [...document.querySelectorAll('h3')].find((x) => x.innerText === 'Modelo do orçamento'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 70); return true; })()");
   await foto("08-modelos");
 
-  await abrir("/plano-de-corte/", 4000);
+  await abrir(BASE.includes("localhost") ? "/plano-de-corte/index.html" : "/plano-de-corte/", 4000);
   await js("(() => { document.getElementById('example')?.click(); return true; })()");
   await dormir(1500);
   await js("(() => { const e = document.getElementById('sheets'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 160); return true; })()");

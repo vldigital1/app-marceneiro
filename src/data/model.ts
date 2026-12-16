@@ -46,7 +46,7 @@ export type Project = {
   extraImages: string[];
 };
 
-/** Versão enxuta para cards e para o filtro do catálogo */
+/** Versão enxuta para cards e para o filtro do catálogo (familia: variações em "Outros tamanhos e cores") */
 export type ProjectCardData = Pick<
   Project,
   | "slug"

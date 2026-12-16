@@ -118,7 +118,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     id: "projetos",
     href: "/catalogo/",
     nome: "Projetos",
-    desc: "335 projetos com lista de corte",
+    desc: "2.000 projetos com lista de corte",
     cor: "bg-amber-100 text-amber-800",
   },
   {

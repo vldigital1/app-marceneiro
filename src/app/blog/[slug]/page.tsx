@@ -37,7 +37,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         {new Date(`${post.publishedAt}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })} · {post.readingMinutes} min
       </p>
       <div className="prose-post mt-8">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{ table: ({ node: _node, ...props }) => <div className="-mx-1 overflow-x-auto px-1"><table {...props} /></div> }}
+        >
+          {post.content}
+        </ReactMarkdown>
       </div>
       <aside className="mt-14 rounded-xl bg-wood-100 p-6">
         <p className="font-display text-xl font-bold">Coloque em prática</p>

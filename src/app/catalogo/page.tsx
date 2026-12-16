@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CatalogView } from "@/components/CatalogView";
 import { GridSkeleton } from "@/components/Skeletons";
 import { getCards } from "@/data";
+import { familiaDoProjeto } from "@/data/familias";
 import { CATEGORIES } from "@/lib/taxonomy";
 
 export const metadata: Metadata = {
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default function CatalogoPage() {
-  const items = getCards();
+  const items = getCards().map((c) => {
+    const f = familiaDoProjeto(c.slug);
+    return f ? { ...c, familia: f.id, familiaTotal: f.total } : c;
+  });
   return (
     <div className="container-page py-6 lg:py-10">
       <header className="mb-5 lg:mb-8">

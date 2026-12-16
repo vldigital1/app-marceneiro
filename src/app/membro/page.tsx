@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AcessoStatus } from "@/components/AcessoStatus";
+import { AtivarAvisos } from "@/components/AtivarAvisos";
 import { WorkshopView } from "@/components/WorkshopView";
 import { getProjects, toCard } from "@/data";
 
@@ -17,8 +18,9 @@ export default function MembroPage() {
           aparelho para continuar de onde parou.
         </p>
       </header>
-      <div className="mb-8">
+      <div className="mb-8 space-y-3">
         <AcessoStatus />
+        <AtivarAvisos className="max-w-md" />
       </div>
       <WorkshopView projects={projects} />
     </div>

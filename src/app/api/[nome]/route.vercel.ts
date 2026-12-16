@@ -9,6 +9,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { adminMdf, adminVitrinesComDenuncias, apagarInforme, apagarLoja, apagarVitrine, cidadesMdf, corrigirInforme, denunciarVitrine, excluirDadosDoEmail, informarPreco, lancamentoAtivo, lerConfig, lerFoto, listarVitrines, limparDenuncias, lojasDaCidade, marcarVitrine, minhaVitrine, resumoMdf, salvarConfig, salvarLoja, salvarVitrine, vitrinePorSlug } from "@/lib/recursos.server";
+import { desinscrever, enviarProxima, inscrever, resumoAvisos } from "@/lib/avisos.server";
 import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixPago, webhookStripe } from "@/lib/pix.server";
 import { acessoDoEmail, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
@@ -257,12 +258,31 @@ async function tratar(req: Request, nome: string) {
   }
 
   // ── painel do administrador ──
+  // notificações no celular: inscrever/desinscrever (o próprio aparelho) e disparo automático (cron da Vercel)
+  if (nome === "avisos.php") {
+    if (req.method !== "POST") return json({ ok: false }, 405);
+    if (!origemOk(req)) return json({ ok: false }, 403);
+    const b = await corpo<{ acao: string; inscricao: unknown; endpoint: string }>(req);
+    if (b.acao === "sair") {
+      await desinscrever(b.endpoint);
+      return json({ ok: true });
+    }
+    return json({ ok: await inscrever(b.inscricao) });
+  }
+  if (nome === "avisos-cron.php") {
+    const cron = process.env.CRON_SECRET ?? "";
+    if (!cron || req.headers.get("authorization") !== `Bearer ${cron}`) return json({ ok: false }, 401);
+    return json(await enviarProxima());
+  }
+
   if (nome === "admin.php") {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
     const email = emailDaSessao(req);
     if (!ehAdmin(email)) return json({ ok: false, erro: "Sem permissão." }, 403);
     const b = await corpo<{ acao: string; emails: string; email: string; nota: string; dias: number | string; config: object; id: string; preco: number; loja: object; slug: string; oculta: boolean; destaque: boolean }>(req);
     if (b.acao === "config") return json({ ok: true, config: await lerConfig() });
+    if (b.acao === "avisos") return json({ ok: true, ...(await resumoAvisos()) });
+    if (b.acao === "avisos-enviar") return json({ ...(await enviarProxima()), ...(await resumoAvisos()) });
     if (b.acao === "config-salvar") return json({ ok: true, config: await salvarConfig((b.config ?? {}) as object) });
     if (b.acao === "mdf") return json({ ok: true, ...(await adminMdf()) });
     if (b.acao === "mdf-apagar") {

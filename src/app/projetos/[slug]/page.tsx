@@ -6,7 +6,9 @@ import { Gallery } from "@/components/Gallery";
 import { JsonLd } from "@/components/JsonLd";
 import { LockedProject, ProjectFull } from "@/components/ProjectFull";
 import { ProjectCard } from "@/components/ProjectCard";
+import { OutrasMedidas } from "@/components/OutrasMedidas";
 import { getProject, getProjects, getRelated } from "@/data";
+import { familiaDoProjeto } from "@/data/familias";
 import { ldTrilha } from "@/lib/seo";
 import { CATEGORIES, ENVIRONMENTS, MATERIALS, costRange, dims, label } from "@/lib/taxonomy";
 
@@ -26,6 +28,7 @@ export default async function ProjetoPage({ params }: { params: Promise<{ slug: 
   const p = getProject((await params).slug);
   if (!p) notFound();
   const related = getRelated(p);
+  const familia = familiaDoProjeto(p.slug);
   const totalPieces = p.cutList.reduce((s, c) => s + c.quantity, 0);
 
   return (
@@ -72,6 +75,8 @@ export default async function ProjetoPage({ params }: { params: Promise<{ slug: 
 
       {/* projeto exclusivo: a ficha NÃO está nesta página — vem do servidor depois da senha */}
       {p.locked ? <LockedProject slug={p.slug} /> : <ProjectFull p={p} />}
+
+      {familia && <OutrasMedidas familia={familia} />}
 
       {related.length > 0 && (
         <section className="mt-16">

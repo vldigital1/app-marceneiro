@@ -1,6 +1,7 @@
 "use client";
 
 // Menu de baixo no celular, no estilo de aplicativo: 4 atalhos + "Mais".
+import { AtivarAvisos } from "./AtivarAvisos";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -146,6 +147,7 @@ export function BottomNav() {
                 Todas as ferramentas
               </p>
               <GradeFerramentas compacto />
+              <AtivarAvisos className="mt-2" />
               <div className="mt-2 grid grid-cols-2 gap-1 border-t border-bark-900/10 pt-2">
                 {MAIS.map((m) => {
                   const cls = `block rounded-xl px-3 py-3 text-sm font-semibold ${m.destaque ? "col-span-2 mt-1 bg-leaf-600 text-center text-base text-white" : "text-bark-700 active:bg-wood-100"}`;

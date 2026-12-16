@@ -37,6 +37,11 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
+  /* rede de segurança: nada empurra a página para o lado no celular (clip não quebra o sticky) */
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     /* dificulta copiar texto em massa; campos de formulário continuam selecionáveis */
     -webkit-user-select: none;

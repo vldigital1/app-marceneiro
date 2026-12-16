@@ -32,7 +32,9 @@
   .hero p { color: rgb(245 234 216 / .82); max-width: 720px; margin: 8px 0 0; }
   main { padding: 28px 0 60px; }
   .grid { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  html, body { max-width: 100%; overflow-x: clip; }
+  input, select { min-width: 0; }
   .card { background: #fff; border: 1px solid rgb(36 24 15 / .1); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; }
   .card + .card { margin-top: 16px; }
   .card h2 { font-size: 20px; margin-bottom: 12px; }
@@ -49,7 +51,25 @@
   td { padding: 3px 4px; vertical-align: middle; }
   td.n input { width: 100%; min-width: 60px; }
   td.q input { width: 58px; }
+  td.m input { width: 76px; }
   td.c { text-align: center; }
+  /* celular: cada peça vira um bloco de 2 linhas (nome + medidas), sem rolar para o lado */
+  @media (max-width: 600px) {
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    #rows tr { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 44px; grid-template-areas: "n n n x" "q c l g"; gap: 8px; padding: 12px 0; border-bottom: 1px solid rgb(36 24 15 / .1); }
+    #rows tr:first-child { padding-top: 0; }
+    #rows td { padding: 0; min-width: 0; }
+    #rows td.n { grid-area: n; } #rows td.q { grid-area: q; } #rows td.cmp { grid-area: c; } #rows td.lar { grid-area: l; } #rows td.c { grid-area: g; } #rows td.x { grid-area: x; display: flex; align-items: center; justify-content: center; }
+    #rows td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 600; color: var(--bark-600); margin-bottom: 4px; }
+    #rows td.q input, #rows td.m input, #rows td.n input { width: 100%; min-width: 0; }
+    #rows td.c { display: flex; flex-direction: column; align-items: center; }
+    #rows input[type=number], #rows input[type=text] { font-size: 16px; padding: 10px; }
+    #rows input[type=checkbox] { width: 24px; height: 24px; margin: 8px 0 0; }
+    .del { font-size: 18px; padding: 8px 12px; }
+    .btns .btn { flex: 1 1 calc(50% - 8px); justify-content: center; }
+    .stats b { font-size: 26px; }
+  }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--leaf-600); }
   .del { border: 0; background: none; color: var(--bark-500); cursor: pointer; font-size: 16px; border-radius: 6px; padding: 4px 8px; }
   .del:hover { background: #fdecea; color: var(--danger); }
@@ -273,12 +293,12 @@
   // ─────────── Tabela ───────────
   function renderRows() {
     $("rows").innerHTML = rows.map((r) => `<tr data-id="${r.id}">
-      <td class="n"><input type="text" aria-label="Nome da peça" data-k="name" value="${esc(r.name)}"></td>
-      <td class="q"><input type="number" aria-label="Quantidade" data-k="quantity" value="${r.quantity}"></td>
-      <td class="q"><input type="number" aria-label="Comprimento em mm" data-k="length" value="${r.length}" style="width:76px"></td>
-      <td class="q"><input type="number" aria-label="Largura em mm" data-k="width" value="${r.width}" style="width:76px"></td>
-      <td class="c"><input type="checkbox" aria-label="Pode girar" data-k="canRotate" ${r.canRotate ? "checked" : ""}></td>
-      <td><button class="del" aria-label="Remover ${esc(r.name)}">✕</button></td></tr>`).join("");
+      <td class="n"><input type="text" aria-label="Nome da peça" placeholder="Nome da peça" data-k="name" value="${esc(r.name)}"></td>
+      <td class="q" data-l="Qtd"><input type="number" inputmode="numeric" aria-label="Quantidade" data-k="quantity" value="${r.quantity}"></td>
+      <td class="m cmp" data-l="Compr. (mm)"><input type="number" inputmode="numeric" aria-label="Comprimento em mm" data-k="length" value="${r.length}"></td>
+      <td class="m lar" data-l="Larg. (mm)"><input type="number" inputmode="numeric" aria-label="Largura em mm" data-k="width" value="${r.width}"></td>
+      <td class="c" data-l="Girar"><input type="checkbox" aria-label="Pode girar" data-k="canRotate" ${r.canRotate ? "checked" : ""}></td>
+      <td class="x"><button class="del" aria-label="Remover ${esc(r.name)}">✕</button></td></tr>`).join("");
   }
   $("rows").addEventListener("input", (e) => {
     const tr = e.target.closest("tr"); if (!tr) return;

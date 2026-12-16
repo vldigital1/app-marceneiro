@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Project } from "@/data/model";
 import { buscarBloqueado, useAcesso } from "@/lib/acesso";
-import { withBase } from "@/lib/base";
+import { urlPlanoDeCorte } from "@/lib/plano-url";
 import { GRAIN_LABEL, mmToCm } from "@/lib/taxonomy";
 import { FavoriteButton, StartButton } from "./ProjectActions";
 import { UnlockBox } from "./UnlockBox";
@@ -32,13 +32,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** Ficha técnica completa + ações (PDF, favoritar, plano de corte, começar). */
 export function ProjectFull({ p }: { p: Project }) {
   const hasSheets = p.cutList.some((c) => c.isSheet);
-  const groups = new Map<string, (string | number)[][]>();
-  for (const c of p.cutList.filter((c) => c.isSheet)) {
-    const g = groups.get(c.material) ?? [];
-    g.push([c.pieceName, c.quantity, c.length, c.width, c.grainDirection === "livre" ? 1 : 0]);
-    groups.set(c.material, g);
-  }
-  const planUrl = `${withBase("/plano-de-corte/")}#d=${encodeURIComponent(JSON.stringify({ t: p.title, g: [...groups].map(([m, pc]) => ({ m, p: pc })) }))}`;
+  const planUrl = urlPlanoDeCorte(p.title, p.cutList) ?? "#corte";
 
   return (
     <>
@@ -118,7 +112,19 @@ export function ProjectFull({ p }: { p: Project }) {
           </Section>
 
           <Section id="materiais" title="Lista de materiais">
-            <div className="overflow-x-auto rounded-xl border border-bark-900/10 bg-white">
+            <ul className="divide-y divide-bark-900/10 rounded-xl border border-bark-900/10 bg-white sm:hidden">
+              {p.materialsList.map((m) => (
+                <li key={m.item + m.material} className="px-4 py-3">
+                  <p className="font-medium text-bark-900">{m.item}</p>
+                  <p className="text-sm text-bark-700">{m.material}</p>
+                  <p className="num mt-1 text-sm text-bark-600">
+                    {m.thickness ? `${m.thickness.toLocaleString("pt-BR")} mm · ` : ""}
+                    {m.quantity} · perda {Math.round(m.wasteFactor * 100)}%
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto rounded-xl border border-bark-900/10 bg-white sm:block">
               <table className="table-tech">
                 <thead>
                   <tr>
@@ -146,7 +152,23 @@ export function ProjectFull({ p }: { p: Project }) {
 
           <Section id="corte" title="Lista de corte">
             <p className="mb-3 text-sm text-bark-700">Medidas finais em milímetros. O comprimento acompanha o sentido do veio quando indicado.</p>
-            <div className="overflow-x-auto rounded-xl border border-bark-900/10 bg-white">
+            <ul className="divide-y divide-bark-900/10 rounded-xl border border-bark-900/10 bg-white sm:hidden">
+              {p.cutList.map((c, i) => (
+                <li key={i} className="px-4 py-3">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="min-w-0 font-medium text-bark-900">{c.pieceName}</p>
+                    <p className="num shrink-0 text-sm text-bark-600">{c.quantity}×</p>
+                  </div>
+                  <p className="num mt-1 text-lg font-semibold text-bark-900">
+                    {c.length} × {c.width} <span className="text-sm font-normal text-bark-600">× {c.thickness} mm</span>
+                  </p>
+                  <p className="text-sm text-bark-600">
+                    {c.material} · veio {GRAIN_LABEL[c.grainDirection].toLowerCase()}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto rounded-xl border border-bark-900/10 bg-white sm:block">
               <table className="table-tech">
                 <thead>
                   <tr>

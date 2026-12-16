@@ -6,7 +6,6 @@ import { useMemo, useState } from "react";
 import type { ProjectCardData } from "@/data/model";
 import { CATEGORIES, DIFFICULTIES, ENVIRONMENTS, MATERIALS } from "@/lib/taxonomy";
 import { ProjectCard } from "./ProjectCard";
-import { SeloSabado } from "./SeloSabado";
 import { useProjetosNovos } from "@/lib/novidades";
 import { LancamentoBanner } from "./LancamentoBanner";
 
@@ -25,7 +24,7 @@ const FILTERS = [
   { key: "ambiente", label: "Ambiente", options: ENVIRONMENTS, field: "environment" },
 ] as const;
 
-export function CatalogView({ items }: { items: ProjectCardData[] }) {
+export function CatalogView({ items }: { items: (ProjectCardData & { familia?: string; familiaTotal?: number })[] }) {
   const sp = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -54,6 +53,12 @@ export function CatalogView({ items }: { items: ProjectCardData[] }) {
   }, [items, sp]);
 
   const anyFilter = query || FILTERS.some((f) => active[f.key]);
+  // conta também as variações de tamanho e cor (cada família uma vez só)
+  const total = useMemo(() => {
+    const fam = new Map<string, number>();
+    for (const p of results) if (p.familia) fam.set(p.familia, p.familiaTotal ?? 0);
+    return results.length + [...fam.values()].reduce((a, b) => a + b, 0);
+  }, [results]);
   const slugs = useMemo(() => items.map((p) => p.slug), [items]);
   const novos = useProjetosNovos(slugs);
   const nFiltros = FILTERS.filter((f) => active[f.key]).length + (ordem ? 1 : 0);
@@ -134,9 +139,8 @@ export function CatalogView({ items }: { items: ProjectCardData[] }) {
 
       <div>
         <LancamentoBanner className="mb-3" />
-        <SeloSabado novos={novos.size} className="mb-4" />
         <p className="mb-4 text-sm text-bark-700" aria-live="polite">
-          <strong className="num">{results.length}</strong> {results.length === 1 ? "projeto encontrado" : "projetos encontrados"}
+          <strong className="num">{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "projeto encontrado" : "projetos encontrados"}
           {query && (
             <>
               {" "}

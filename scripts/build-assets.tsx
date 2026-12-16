@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToFile } from "@react-pdf/renderer";
 import { Resvg } from "@resvg/resvg-js";
 import { getProjects, lookResolverFor, projectDefs, projetoParaServidor } from "../src/data";
+import { getFamilias, variacoesDaFamilia } from "../src/data/familias";
 import { MODULOS } from "../src/content/curso";
 import { VIDEOS } from "../src/content/videos";
 import { TIPOS, calcular, valoresPadrao } from "../src/lib/configurador";
@@ -299,6 +300,15 @@ async function main() {
     if (++i % 50 === 0) console.log(`  ${i}/${projects.length}`);
   }
   console.log(`Renders 3D + PDFs: ${projects.length} projetos (${exclusivos} exclusivos protegidos), ${aulas} aulas exclusivas protegidas.`);
+
+  // ── variações ("Outros tamanhos e cores"): render 3D público + ficha protegida por família
+  let nVar = 0;
+  for (const [id, lista] of getFamilias().defs) {
+    for (const def of lista) if (def.parts?.length) escrever(pub("renders", def.slug, "3d.svg"), renderAssembled(def.parts, lookResolverFor(def)));
+    escrever(protegido("projeto", `var-${id}.json`), JSON.stringify(variacoesDaFamilia(id)));
+    nVar += lista.length;
+  }
+  console.log(`Variações: ${nVar} em ${getFamilias().defs.size} famílias.`);
 }
 
 main().catch((e) => {

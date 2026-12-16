@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Counter } from "@/components/Counter";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SearchBox } from "@/components/SearchBox";
-import { SeloSabado } from "@/components/SeloSabado";
 import { getCards, getPosts, getStats } from "@/data";
+import { totalVariacoes } from "@/data/familias";
 import { withBase } from "@/lib/base";
 import { CATEGORIES } from "@/lib/taxonomy";
 import { LANDING, LOJA } from "@/lib/loja";
@@ -48,7 +48,7 @@ export default function Home() {
     <>
       {LOJA ? (
         // versão do app: painel com as ferramentas logo no topo
-        <PainelInicio projetos={stats.projects} />
+        <PainelInicio projetos={stats.projects + totalVariacoes()} />
       ) : (
         <>
           {/* HERO */}
@@ -132,7 +132,6 @@ export default function Home() {
 
       <div className="container-page pt-6">
         <LancamentoBanner className="mb-3" />
-        <SeloSabado />
       </div>
 
       {/* DESTAQUES */}
