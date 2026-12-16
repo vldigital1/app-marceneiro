@@ -10,7 +10,7 @@ const data = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
 
 /** Mostra se este aparelho já está desbloqueado (e permite sair). */
 export function AcessoStatus() {
-  const { carregando, liberado, sair, offline, motivo, email, ate, admin } = useAcesso();
+  const { carregando, liberado, sair, sairTodos, offline, motivo, email, ate, admin } = useAcesso();
   if (carregando) return <div className="h-20 animate-pulse rounded-xl bg-wood-100" />;
   if (liberado)
     return (
@@ -29,9 +29,19 @@ export function AcessoStatus() {
             </Link>
           )}
         </div>
-        <button onClick={() => confirm("Sair do acesso neste aparelho? Você vai precisar entrar de novo.") && sair()} className="btn-ghost py-2 text-sm">
-          Sair deste aparelho
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => confirm("Sair do acesso neste aparelho? Você vai precisar entrar de novo.") && sair()} className="btn-ghost py-2 text-sm">
+            Sair deste aparelho
+          </button>
+          {email && (
+            <button
+              onClick={() => confirm("Sair da sua conta em TODOS os aparelhos (celulares e computadores)? Use se perdeu o celular ou entrou em um aparelho de outra pessoa.") && sairTodos()}
+              className="btn-ghost py-2 text-sm"
+            >
+              Sair de todos os aparelhos
+            </button>
+          )}
+        </div>
       </div>
       <ExcluirConta />
       </div>

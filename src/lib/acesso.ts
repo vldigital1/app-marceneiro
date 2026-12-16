@@ -113,6 +113,15 @@ export function useAcesso() {
     }
   }, []);
 
+  /** Derruba a conta em todos os aparelhos (celular perdido, computador emprestado) e sai deste. */
+  const sairTodos = useCallback(async () => {
+    try {
+      await fetch(api("sair-todos.php"), { method: "POST", credentials: "same-origin" });
+    } finally {
+      await consultar();
+    }
+  }, []);
+
   /** Exclui a conta: apaga do servidor o e-mail, a vitrine e os vínculos de acesso, e sai. */
   const excluirConta = useCallback(async (): Promise<string | null> => {
     try {
@@ -126,7 +135,7 @@ export function useAcesso() {
     }
   }, []);
 
-  return { ...s, desbloquear, entrarGoogle, confirmarCompra, sair, excluirConta };
+  return { ...s, desbloquear, entrarGoogle, confirmarCompra, sair, sairTodos, excluirConta };
 }
 
 /** Busca um conteúdo bloqueado (projeto, aula ou vídeo). Só responde com cookie válido. */

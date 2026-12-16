@@ -19,7 +19,7 @@ const REDIS_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_R
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const PACOTE = process.env.TWA_PACOTE || "online.appmarceneiro.app";
 const SKUS = (process.env.PLAY_SKUS ?? "assinatura_mensal,assinatura_anual").split(",").map((s) => s.trim()).filter(Boolean);
-const DIAS_SESSAO = 60;
+const DIAS_SESSAO = 30;
 
 const COOKIE = "adm_conta";
 const SEGREDO =
@@ -100,20 +100,46 @@ export function normEmail(e: string): string {
 const admins = () => (process.env.ADMIN_EMAILS ?? "").split(",").map(normEmail).filter(Boolean);
 export const ehAdmin = (email: string | null) => Boolean(email) && admins().includes(email!);
 
-// ───────────────────────── sessão (cookie assinado com o e-mail) ─────────────────────────
-export function cookieSessao(email: string): string {
+// ───────────────────────── sessão (cookie assinado com o e-mail + versão da sessão) ─────────────────────────
+// A versão fica no Redis ("sessao": e-mail → número). Subir a versão derruba TODOS os aparelhos daquela conta
+// (sair de todos, excluir a conta). Cookies antigos, sem versão, contam como versão 0.
+const K_SESSAO = "sessao";
+const versoes = new Map<string, { v: number; t: number }>();
+
+async function versaoSessao(email: string): Promise<number> {
+  const c = versoes.get(email);
+  if (c && Date.now() - c.t < 30e3) return c.v;
+  const v = Number((await hget(K_SESSAO, email)) ?? 0) || 0;
+  versoes.set(email, { v, t: Date.now() });
+  return v;
+}
+
+/** Derruba todas as sessões da conta (em no máximo ~30 s nos outros servidores). */
+export async function derrubarSessoes(email: string) {
+  const v = (await versaoSessao(email)) + 1;
+  await hset(K_SESSAO, email, String(v));
+  versoes.set(email, { v, t: Date.now() });
+}
+
+export async function cookieSessao(email: string): Promise<string> {
   const exp = Math.floor(Date.now() / 1000) + 86400 * DIAS_SESSAO;
-  const payload = b64u(JSON.stringify({ u: email, e: exp }));
+  const payload = b64u(JSON.stringify({ u: email, e: exp, v: await versaoSessao(email) }));
   return `${COOKIE}=${payload}.${b64u(hmac(payload))}; Path=/; Max-Age=${86400 * DIAS_SESSAO}; HttpOnly; Secure; SameSite=Lax`;
 }
 export const cookieSairConta = () => `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
-export function emailDaSessao(req: Request): string | null {
+export async function emailDaSessao(req: Request): Promise<string | null> {
   const c = (req.headers.get("cookie") ?? "").split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
   const [payload, sig] = c.split(".");
   if (!payload || !sig || !igual(b64u(hmac(payload)), sig)) return null;
-  const d = parse<{ u: string; e: number }>(Buffer.from(payload, "base64url").toString());
-  return d && d.e > Date.now() / 1000 && d.u ? d.u : null;
+  const d = parse<{ u: string; e: number; v?: number }>(Buffer.from(payload, "base64url").toString());
+  if (!d || !(d.e > Date.now() / 1000) || !d.u) return null;
+  try {
+    if ((d.v ?? 0) !== (await versaoSessao(d.u))) return null; // sessão derrubada
+  } catch {
+    // banco fora do ar: vale a assinatura do cookie (não desloga todo mundo por um erro de rede)
+  }
+  return d.u;
 }
 
 // ───────────────────────── login com Google ─────────────────────────
@@ -345,4 +371,5 @@ export async function excluirRegistrosDaConta(email: string) {
   for (const [h, dono] of Object.entries(toks)) if (dono === e) await hdel("tok", h);
   await apagarPixDaConta(e);
   cache.delete(e);
+  await derrubarSessoes(e);
 }

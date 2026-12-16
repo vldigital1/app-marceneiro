@@ -14,7 +14,7 @@ import { calcular, tipoPorId, valoresPadrao } from "@/lib/configurador";
 import { CORES } from "@/lib/configurador-meta";
 import { estimateCost } from "@/data/gen/kit";
 import { cpfValido, gerarPixAnual, gerarPixMensal, pixConfigurado, pixMensalAtivo, pixPago, webhookStripe } from "@/lib/pix.server";
-import { acessoDoEmail, avisoPlay, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
+import { acessoDoEmail, avisoPlay, clienteGoogle, contaAtiva, cookieSairConta, cookieSessao, darCortesia, derrubarSessoes, ehAdmin, emailDaSessao, excluirRegistrosDaConta, listarTudo, normEmail, registrarAssinatura, removerCortesia, verificarGoogle } from "@/lib/conta.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,7 +73,7 @@ function porSenha(req: Request) {
 type Situacao = { liberado: boolean; motivo?: "lancamento" | "senha" | "cortesia" | "assinatura"; ate?: string | null; email: string | null };
 
 async function situacao(req: Request): Promise<Situacao> {
-  const email = emailDaSessao(req);
+  const email = (await emailDaSessao(req));
   if (await lancamentoAtivo()) return { liberado: true, motivo: "lancamento", email };
   if (porSenha(req)) return { liberado: true, motivo: "senha", email };
   if (email && contaAtiva()) {
@@ -140,7 +140,7 @@ async function tratar(req: Request, nome: string) {
     PIX_IP.set(ip, [...lista, agora]);
 
     // quem é: a conta logada neste navegador ou o e-mail digitado (o mesmo da conta Google do app)
-    const logado = emailDaSessao(req);
+    const logado = (await emailDaSessao(req));
     const email = logado ?? normEmail(String(b.email ?? ""));
     if (!email) return json({ ok: false, erro: "Digite o e-mail da conta Google que você usa no App do Marceneiro." }, 400);
     const cpf = String(b.cpf ?? "").replace(/\D/g, "");
@@ -207,7 +207,7 @@ async function tratar(req: Request, nome: string) {
     if (req.method === "GET") {
       if (url.searchParams.get("lista")) return json({ ok: true, vitrines: await listarVitrines({ uf: url.searchParams.get("uf") ?? "", cidade: url.searchParams.get("cidade") ?? "" }) });
       if (url.searchParams.get("minha")) {
-        const email = emailDaSessao(req);
+        const email = (await emailDaSessao(req));
         if (!email) return json({ ok: false, erro: "Entre com sua conta Google." }, 401);
         const v = await minhaVitrine(email);
         return json({ ok: true, vitrine: v ? { ...v, email: undefined } : null });
@@ -236,7 +236,7 @@ async function tratar(req: Request, nome: string) {
       return json({ ok: true, ...(await resumoMdf(uf, cidade)) });
     }
     if (req.method === "POST") {
-      const email = emailDaSessao(req);
+      const email = (await emailDaSessao(req));
       if (!email) return json({ ok: false, erro: "Entre com sua conta Google para informar preços." }, 401);
       const r = await informarPreco(email, await corpo(req));
       return json(r, r.ok ? 200 : 400);
@@ -259,7 +259,7 @@ async function tratar(req: Request, nome: string) {
   // ── excluir a própria conta (exigência da Google Play) ──
   if (nome === "excluir-conta.php") {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
-    const email = emailDaSessao(req);
+    const email = (await emailDaSessao(req));
     if (!email) return json({ ok: false, erro: "Entre com sua conta Google para excluir a conta." }, 401);
     const { confirmar } = await corpo<{ confirmar: string }>(req);
     if (confirmar !== "EXCLUIR") return json({ ok: false, erro: "Confirme a exclusão." }, 400);
@@ -270,6 +270,15 @@ async function tratar(req: Request, nome: string) {
 
   if (nome === "sair.php") return json({ ok: true }, 200, [cookie("", 0), cookieSairConta()]);
 
+  // ── sair de todos os aparelhos (derruba as sessões da conta em todo lugar) ──
+  if (nome === "sair-todos.php") {
+    if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
+    const email = await emailDaSessao(req);
+    if (!email) return json({ ok: false, erro: "Entre com sua conta Google." }, 401);
+    await derrubarSessoes(email);
+    return json({ ok: true }, 200, [cookie("", 0), cookieSairConta()]);
+  }
+
   // ── conta (login com Google) ──
   if (nome === "entrar.php") {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
@@ -277,7 +286,7 @@ async function tratar(req: Request, nome: string) {
     const { credential } = await corpo<{ credential: string }>(req);
     const email = await verificarGoogle(String(credential ?? ""));
     if (!email) return json({ ok: false, erro: "Não consegui confirmar sua conta Google. Tente de novo." }, 401);
-    const cabecalhos = [cookieSessao(email)];
+    const cabecalhos = [await cookieSessao(email)];
     const a = await acessoDoEmail(email);
     return json({ ok: true, email, liberado: (await lancamentoAtivo()) || a.liberado, motivo: a.motivo, ate: a.ate ?? null, admin: ehAdmin(email) }, 200, cabecalhos);
   }
@@ -285,7 +294,7 @@ async function tratar(req: Request, nome: string) {
   // ── assinatura da Google Play ──
   if (nome === "assinar.php") {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
-    const email = emailDaSessao(req);
+    const email = (await emailDaSessao(req));
     if (!email || !contaAtiva()) return json({ ok: false, erro: "Entre com sua conta Google antes de assinar." }, 401);
     const { sku, token } = await corpo<{ sku: string; token: string }>(req);
     const r = await registrarAssinatura(email, String(sku ?? ""), String(token ?? ""));
@@ -312,7 +321,7 @@ async function tratar(req: Request, nome: string) {
 
   if (nome === "admin.php") {
     if (req.method !== "POST") return json({ ok: false, erro: "Método não permitido." }, 405);
-    const email = emailDaSessao(req);
+    const email = (await emailDaSessao(req));
     if (!ehAdmin(email)) return json({ ok: false, erro: "Sem permissão." }, 403);
     const b = await corpo<{ acao: string; emails: string; email: string; nota: string; dias: number | string; config: object; id: string; preco: number; loja: object; slug: string; oculta: boolean; destaque: boolean }>(req);
     if (b.acao === "config") return json({ ok: true, config: await lerConfig() });
