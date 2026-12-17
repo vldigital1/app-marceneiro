@@ -12,7 +12,7 @@ import { calcularPendencias } from "./orcamento/Acompanhamento";
 const P = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.8,
+  strokeWidth: 1.6,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 };
@@ -105,28 +105,24 @@ export type Ferramenta = {
   href: string;
   nome: string;
   desc: string;
-  cor: string;
   novo?: boolean;
   pago?: boolean;
   plain?: boolean;
   badge?: "retornos";
 };
 
-// cores: fundo suave + ícone forte (sem roxo/rosa)
 export const FERRAMENTAS: Ferramenta[] = [
   {
     id: "projetos",
     href: "/catalogo/",
     nome: "Projetos",
     desc: "2.000 projetos com lista de corte",
-    cor: "bg-amber-100 text-amber-800",
   },
   {
     id: "medida",
     href: "/configurador/",
     nome: "Sob medida",
     desc: "Monte nas medidas do cliente",
-    cor: "bg-orange-100 text-orange-700",
     pago: true,
   },
   {
@@ -134,7 +130,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/orcamento/",
     nome: "Orçamento",
     desc: "PDF com a sua logo",
-    cor: "bg-stone-200 text-stone-800",
     pago: true,
   },
   {
@@ -142,7 +137,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/orcamento/?aba=retornos",
     nome: "Retornos",
     desc: "Mensagens prontas",
-    cor: "bg-emerald-100 text-emerald-700",
     novo: true,
     pago: true,
     badge: "retornos",
@@ -152,7 +146,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/vitrine/",
     nome: "Vitrine",
     desc: "Sua página de clientes",
-    cor: "bg-sky-100 text-sky-700",
     novo: true,
     pago: true,
   },
@@ -161,7 +154,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/precos-mdf/",
     nome: "Preço do MDF",
     desc: "Na sua cidade",
-    cor: "bg-lime-100 text-lime-800",
     novo: true,
     pago: true,
   },
@@ -170,7 +162,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/plano-de-corte/",
     nome: "Plano de corte",
     desc: "Otimize a chapa",
-    cor: "bg-yellow-100 text-yellow-800",
     plain: true,
   },
   {
@@ -178,14 +169,12 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/aulas/",
     nome: "Aulas",
     desc: "7 módulos com pontos",
-    cor: "bg-teal-100 text-teal-700",
   },
   {
     id: "garantia",
     href: "/orcamento/?aba=retornos",
     nome: "Garantia",
     desc: "Certificado e pós-venda",
-    cor: "bg-cyan-100 text-cyan-800",
     novo: true,
     pago: true,
   },
@@ -197,7 +186,6 @@ export const FERRAMENTAS: Ferramenta[] = [
           href: "/videos/",
           nome: "Vídeos",
           desc: "Aulas em vídeo",
-          cor: "bg-red-100 text-red-700",
         },
       ]),
   {
@@ -205,7 +193,6 @@ export const FERRAMENTAS: Ferramenta[] = [
     href: "/membro/",
     nome: "Minha oficina",
     desc: "Favoritos e salvos",
-    cor: "bg-stone-100 text-bark-800",
   },
 ];
 
@@ -232,30 +219,25 @@ function Bloco({
   const corpo = (
     <>
       <span
-        className={`relative flex items-center justify-center rounded-2xl ${f.cor} ${compacto ? "h-14 w-14" : "h-16 w-16 sm:h-[72px] sm:w-[72px]"} shadow-sm transition-transform group-active:scale-95 group-hover:-translate-y-0.5`}
+        className={`relative flex items-center justify-center rounded-2xl bg-wood-50 text-bark-800 ring-1 ring-bark-900/[0.07] ${compacto ? "h-14 w-14" : "h-16 w-16 sm:h-[72px] sm:w-[72px]"} transition-[transform,background-color] duration-150 group-hover:bg-wood-100 group-active:scale-[0.97]`}
       >
-        <span className={compacto ? "h-7 w-7" : "h-8 w-8"}>{ICONES[f.id]}</span>
+        <span className={compacto ? "h-6 w-6" : "h-7 w-7"}>{ICONES[f.id]}</span>
         {contagem > 0 && (
           <span className="absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#25D366] px-1.5 text-xs font-bold text-white ring-2 ring-white">
             {contagem}
           </span>
         )}
         {bloqueado && contagem === 0 && (
-          <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-bark-900 p-1 text-wood-300 ring-2 ring-white">
+          <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-white p-[3px] text-bark-500 ring-1 ring-bark-900/10" aria-label="Para assinantes">
             {ICONES.cadeado}
           </span>
         )}
-        {f.novo && !bloqueado && contagem === 0 && (
-          <span className="absolute -top-2 -right-2 rounded-full bg-wood-500 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-white uppercase ring-2 ring-white">
-            novo
-          </span>
-        )}
       </span>
-      <span className="mt-2 block text-center text-[13px] leading-tight font-semibold text-bark-900">
+      <span className="mt-2 block text-center text-[13px] leading-tight font-medium text-bark-900">
         {f.nome}
       </span>
       {!compacto && (
-        <span className="mt-0.5 hidden text-center text-[11px] leading-tight text-bark-500 sm:block">
+        <span className="mt-0.5 hidden text-center text-xs leading-tight text-bark-600 sm:block">
           {f.desc}
         </span>
       )}

@@ -92,7 +92,9 @@ export function CatalogView({ items }: { items: (ProjectCardData & { familia?: s
           className="flex w-full items-center justify-between rounded-xl border border-bark-900/15 bg-white px-4 py-3 text-sm font-semibold text-bark-800 lg:hidden"
         >
           <span>Filtros e ordem{nFiltros ? ` (${nFiltros})` : ""}</span>
-          <span aria-hidden>{filtros ? "▲" : "▼"}</span>
+          <svg viewBox="0 0 24 24" className={`h-4 w-4 text-bark-600 transition-transform duration-150 ${filtros ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
 
         <div className={`space-y-5 ${filtros ? "" : "hidden"} lg:block`}>

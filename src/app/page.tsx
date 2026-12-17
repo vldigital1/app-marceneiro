@@ -12,23 +12,6 @@ import { LancamentoBanner } from "@/components/LancamentoBanner";
 import { GradeFerramentas } from "@/components/Ferramentas";
 import { PainelInicio } from "@/components/PainelInicio";
 
-const CAT_ICON: Record<string, string> = {
-  quarto: "🛏️",
-  sala: "🛋️",
-  entrada: "🚪",
-  cozinha: "🍳",
-  banheiro: "🚿",
-  organizacao: "🗂️",
-  prateleiras: "📚",
-  jardim: "🌿",
-  pallet: "🪵",
-  adega: "🍷",
-  oficina: "🛠️",
-  pet: "🐾",
-  infantil: "🧸",
-  decoracao: "🖼️",
-};
-
 export default function Home() {
   // site principal: só a página de apresentação do app
   if (LANDING) return <Landing projetos={getStats().projects} pecas={getStats().pieces} />;
@@ -168,18 +151,18 @@ export default function Home() {
                 <Link
                   key={k}
                   href={`/catalogo/${k}/`}
-                  className="group flex items-center gap-3 rounded-xl border border-bark-900/10 bg-paper p-4 transition hover:-translate-y-0.5 hover:border-wood-400 hover:shadow-(--shadow-card)"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-bark-900/10 bg-paper p-4 transition-colors hover:border-wood-400"
                 >
-                  <span className="text-2xl" aria-hidden>
-                    {CAT_ICON[k]}
-                  </span>
                   <span>
                     <span className="block text-sm font-semibold text-bark-900 group-hover:text-wood-600">
                       {v}
                     </span>
-                    <span className="text-xs text-bark-600">
+                    <span className="num text-xs text-bark-600">
                       {countByCat[k]} projetos
                     </span>
+                  </span>
+                  <span className="text-bark-500 transition-colors group-hover:text-wood-600" aria-hidden>
+                    →
                   </span>
                 </Link>
               ))}

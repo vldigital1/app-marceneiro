@@ -39,7 +39,7 @@ export function StartButton({ slug, totalSteps }: { slug: string; totalSteps: nu
     );
   }
   return (
-    <button onClick={() => workshop.start(slug)} className="btn-dark w-full">
+    <button onClick={() => workshop.start(slug)} className="btn-ghost w-full">
       Começar este projeto
     </button>
   );

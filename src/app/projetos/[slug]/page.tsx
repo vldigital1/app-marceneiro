@@ -52,7 +52,7 @@ export default async function ProjetoPage({ params }: { params: Promise<{ slug: 
             <LevelBadge level={p.difficulty} />
             <span className="chip border-bark-900/10 bg-wood-100 text-bark-700">{label(MATERIALS, p.primaryMaterial)}</span>
             <span className="chip border-bark-900/10 bg-wood-100 text-bark-700">{label(ENVIRONMENTS, p.environment)}</span>
-            {p.locked && <span className="chip border-transparent bg-bark-900 text-wood-200">🔒 Exclusivo</span>}
+            {p.locked && <span className="chip border-transparent bg-bark-900 text-wood-100">Exclusivo</span>}
           </div>
           <h1 className="mt-4 text-3xl sm:text-4xl">{p.title}</h1>
           <p className="mt-4 text-bark-700">{p.summary}</p>

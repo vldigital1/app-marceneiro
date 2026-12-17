@@ -84,7 +84,7 @@ export function ProjectFull({ p }: { p: Project }) {
 
         <div className="min-w-0 space-y-10">
           <Section id="ficha" title="Ficha técnica">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
               {(
                 [
                   ["Altura", p.heightMm],
@@ -92,16 +92,16 @@ export function ProjectFull({ p }: { p: Project }) {
                   ["Profundidade", p.depthMm],
                 ] as const
               ).map(([k, v]) => (
-                <div key={k} className="card p-4">
+                <div key={k} className="card p-3 sm:p-4">
                   <p className="text-xs text-bark-600">{k}</p>
-                  <p className="num font-display text-2xl font-bold">
+                  <p className="num font-display text-xl font-semibold sm:text-2xl">
                     {v} <span className="text-sm font-normal text-bark-600">mm</span>
                   </p>
                   <p className="num text-xs text-bark-600">{mmToCm(v)} cm</p>
                 </div>
               ))}
             </div>
-            <h3 className="mt-6 mb-2 font-sans text-sm font-semibold tracking-wide text-bark-700 uppercase">Ferramentas</h3>
+            <h3 className="mt-6 mb-2 font-sans text-sm font-medium text-bark-700">Ferramentas</h3>
             <ul className="flex flex-wrap gap-2">
               {p.toolsRequired.map((t) => (
                 <li key={t} className="chip border-bark-900/10 bg-white text-bark-800">
@@ -229,7 +229,7 @@ export function ProjectFull({ p }: { p: Project }) {
             <ol className="space-y-3">
               {p.assemblySteps.map((s, i) => (
                 <li key={i} className="flex gap-4">
-                  <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bark-900 font-display text-sm font-bold text-wood-300">{i + 1}</span>
+                  <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-bark-900/15 bg-white font-display text-sm text-bark-800">{i + 1}</span>
                   <p className="pt-1 leading-7 text-bark-800">{s}</p>
                 </li>
               ))}
@@ -239,8 +239,11 @@ export function ProjectFull({ p }: { p: Project }) {
           <Section id="atencao" title="Pontos de atenção">
             <ul className="space-y-2">
               {p.warnings.map((w) => (
-                <li key={w} className="flex gap-3 rounded-lg border-l-4 border-wood-500 bg-wood-100/70 p-3 text-sm leading-6 text-bark-800">
-                  <span aria-hidden>⚠️</span>
+                <li key={w} className="flex gap-3 rounded-lg border border-wood-400/40 bg-wood-50 p-3 text-sm leading-6 text-bark-800">
+                  <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0 text-wood-600" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                    <path d="M12 3 2 20h20L12 3z" strokeLinejoin="round" />
+                    <path d="M12 10v4M12 17v.5" strokeLinecap="round" />
+                  </svg>
                   {w}
                 </li>
               ))}

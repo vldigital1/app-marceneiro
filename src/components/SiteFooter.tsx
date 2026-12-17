@@ -23,7 +23,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide text-wood-300 uppercase">Categorias</h3>
+          <h3 className="mb-3 text-sm font-medium text-wood-300">Categorias</h3>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm lg:grid-cols-1">
             {cats.map(([k, v]) => (
               <li key={k}>
@@ -35,7 +35,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 text-sm font-semibold tracking-wide text-wood-300 uppercase">Ferramentas</h3>
+          <h3 className="mb-3 text-sm font-medium text-wood-300">Ferramentas</h3>
           <ul className="space-y-1.5 text-sm">
             <li>
               <a href={withBase("/plano-de-corte/")} className="hover:text-wood-50">Plano de corte (otimizador de chapa)</a>

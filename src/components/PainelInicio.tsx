@@ -32,12 +32,10 @@ export function PainelInicio({ projetos }: { projetos: number }) {
       {/* faixa escura com saudação e busca */}
       <div className="wood-grain text-wood-50">
         <div className="container-page pt-6 pb-20 sm:pt-10 sm:pb-24">
-          <p className="text-sm text-wood-200/80">{oi} 👋</p>
-          <h1 className="mt-1 font-display text-3xl leading-tight sm:text-4xl">
-            {empresa.nome ? empresa.nome : "O que vamos fazer hoje?"}
-          </h1>
-          <p className="mt-1 text-sm text-wood-100/75">
-            {projetos.toLocaleString("pt-BR")} projetos, orçamento, vitrine e plano de corte num só app.
+          <p className="text-sm text-wood-200/80">{oi}</p>
+          <h1 className="mt-1 font-display text-3xl leading-tight sm:text-4xl">{empresa.nome ? empresa.nome : "Sua oficina no celular"}</h1>
+          <p className="mt-1 text-sm text-wood-100/80">
+            <span className="num">{projetos.toLocaleString("pt-BR")}</span> projetos com medida, orçamento e plano de corte
           </p>
           <div className="mt-5">
             <SearchBox size="md" />
@@ -47,21 +45,16 @@ export function PainelInicio({ projetos }: { projetos: number }) {
 
       {/* cartão das ferramentas, sobreposto à faixa */}
       <div className="container-page -mt-14 sm:-mt-16">
-        <div className="rounded-3xl border border-bark-900/[0.07] bg-white p-3 shadow-(--shadow-lift) sm:p-5">
+        <div className="rounded-2xl border border-bark-900/[0.08] bg-white p-3 shadow-(--shadow-card) sm:p-5">
           <div className="mb-1 flex items-center justify-between px-1">
             <h2 className="font-display text-lg text-bark-900">Ferramentas</h2>
             {LOJA && !carregando && !liberado && (
-              <Link
-                href="/membro/"
-                className="rounded-full bg-wood-500 px-3 py-1 text-xs font-bold text-white"
-              >
-                3 dias grátis
+              <Link href="/membro/" className="text-sm font-medium text-wood-600 hover:underline">
+                Teste 3 dias grátis
               </Link>
             )}
             {LOJA && motivo === "lancamento" && (
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
-                Tudo liberado no lançamento
-              </span>
+              <span className="text-sm text-leaf-700">Tudo liberado no lançamento</span>
             )}
           </div>
           <GradeFerramentas sem={["oficina"]} />
@@ -71,9 +64,9 @@ export function PainelInicio({ projetos }: { projetos: number }) {
         {pend > 0 && (
           <Link
             href="/orcamento/?aba=retornos"
-            className="mt-4 flex items-center gap-4 rounded-3xl bg-[#25D366] p-4 text-white shadow-lg shadow-emerald-500/25 active:scale-[0.99]"
+            className="mt-4 flex items-center gap-4 rounded-2xl bg-leaf-600 p-4 text-white active:scale-[0.99]"
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 font-display text-2xl">
+            <span className="num flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 font-display text-2xl">
               {pend}
             </span>
             <span className="min-w-0 flex-1">
@@ -95,7 +88,7 @@ export function PainelInicio({ projetos }: { projetos: number }) {
         {orcamentos.length > 0 && (
           <Link
             href="/orcamento/"
-            className="mt-4 grid grid-cols-3 gap-2 rounded-3xl border border-bark-900/[0.07] bg-white p-3 text-center shadow-(--shadow-card)"
+            className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-bark-900/[0.08] bg-white p-3 text-center"
           >
             {[
               ["Em aberto", String(abertos.length)],
@@ -103,10 +96,10 @@ export function PainelInicio({ projetos }: { projetos: number }) {
               ["Vendido", brl(vendido)],
             ].map(([k, v]) => (
               <span key={k}>
-                <span className="block truncate font-display text-lg text-bark-900 sm:text-2xl">
+                <span className="num block truncate font-display text-lg text-bark-900 sm:text-2xl">
                   {v}
                 </span>
-                <span className="block text-[11px] font-semibold tracking-wide text-bark-500 uppercase">
+                <span className="block text-xs text-bark-600">
                   {k}
                 </span>
               </span>

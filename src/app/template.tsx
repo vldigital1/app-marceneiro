@@ -1,12 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
-
-// Transição curta entre páginas (catálogo ⇄ ficha): fade + leve subida, 220 ms.
+// Transição curta entre páginas, só com CSS: a página aparece na hora, sem esperar o JavaScript carregar.
+// (Antes a animação começava invisível e dependia do JS; no celular mais simples ficava a tela branca.)
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: "easeOut" }}>
-      {children}
-    </motion.div>
-  );
+  return <div className="entrada-pagina">{children}</div>;
 }

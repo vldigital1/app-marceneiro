@@ -22,15 +22,15 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--bark-900); font: 15px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: "Zilla Slab", Georgia, serif; font-weight: 700; line-height: 1.15; margin: 0; }
-  header { background: var(--bark-900); background-image: repeating-linear-gradient(172deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 9px, rgb(0 0 0 / .05) 9px 10px, transparent 10px 23px), radial-gradient(ellipse at 20% 0%, rgb(205 154 84 / .18), transparent 60%); color: var(--wood-50); }
+  header { background: var(--bark-900); background-image: repeating-linear-gradient(172deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 9px, rgb(0 0 0 / .05) 9px 10px, transparent 10px 23px); color: var(--wood-50); }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
   .top { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
   .logo { display: flex; align-items: center; gap: 10px; font-family: "Zilla Slab", serif; font-size: 20px; font-weight: 700; color: var(--wood-50); text-decoration: none; }
   .top a.back { color: var(--wood-200); font-size: 14px; text-decoration: none; }
-  .hero { padding: 28px 0 32px; }
+  .hero { padding-top: 28px; padding-bottom: 32px; }
   .hero h1 { font-size: clamp(28px, 4vw, 40px); }
   .hero p { color: rgb(245 234 216 / .82); max-width: 720px; margin: 8px 0 0; }
-  main { padding: 28px 0 60px; }
+  main { padding-top: 28px; padding-bottom: 60px; }
   .grid { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   html, body { max-width: 100%; overflow-x: clip; }
@@ -38,7 +38,7 @@
   .card { background: #fff; border: 1px solid rgb(36 24 15 / .1); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; }
   .card + .card { margin-top: 16px; }
   .card h2 { font-size: 20px; margin-bottom: 12px; }
-  label.l { display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--bark-700); margin-bottom: 4px; }
+  label.l { display: block; font-size: 13px; font-weight: 500; color: var(--bark-700); margin-bottom: 4px; }
   input[type=text], input[type=number], select { width: 100%; border: 1px solid rgb(36 24 15 / .2); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; background: #fff; color: var(--bark-900); }
   input:focus, select:focus { outline: none; border-color: var(--wood-500); box-shadow: 0 0 0 3px rgb(205 154 84 / .25); }
   .sheet-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -47,7 +47,7 @@
   .chip { border: 1px solid rgb(36 24 15 / .15); background: var(--wood-50); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--bark-800); }
   .chip:hover { border-color: var(--wood-400); }
   table { width: 100%; border-collapse: collapse; }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--bark-600); text-align: left; padding: 0 4px 6px; font-weight: 600; }
+  th { font-size: 13px; color: var(--bark-600); text-align: left; padding: 0 4px 6px; font-weight: 500; }
   td { padding: 3px 4px; vertical-align: middle; }
   td.n input { width: 100%; min-width: 60px; }
   td.q input { width: 58px; }
@@ -74,8 +74,8 @@
   .del { border: 0; background: none; color: var(--bark-500); cursor: pointer; font-size: 16px; border-radius: 6px; padding: 4px 8px; }
   .del:hover { background: #fdecea; color: var(--danger); }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 9px 14px; font: 600 14px Inter, sans-serif; cursor: pointer; border: 1px solid rgb(36 24 15 / .15); background: #fff; color: var(--bark-900); transition: background .15s, transform .15s; }
-  .btn:hover { background: var(--wood-50); transform: translateY(-1px); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 9px 14px; font: 600 14px Inter, sans-serif; cursor: pointer; border: 1px solid rgb(36 24 15 / .15); background: #fff; color: var(--bark-900); transition: background-color .15s; }
+  .btn:hover { background: var(--wood-50); }
   .btn.cta { background: var(--leaf-600); color: #fff; border-color: transparent; }
   .btn.cta:hover { background: var(--leaf-700); }
   .hint { font-size: 12px; color: var(--bark-600); margin-top: 8px; }
@@ -93,6 +93,7 @@
   .loaded select { margin-top: 8px; }
   .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; font-size: 12px; margin-top: 8px; }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid #74481a; }
+  body > section a { color: var(--wood-600); }
   footer { color: var(--bark-600); font-size: 12px; text-align: center; padding: 24px 16px 40px; }
   @media (prefers-reduced-motion: reduce) { figure { animation: none; opacity: 1; transform: none; } .btn:hover { transform: none; } }
   @media print {
@@ -298,7 +299,7 @@
       <td class="m cmp" data-l="Compr. (mm)"><input type="number" inputmode="numeric" aria-label="Comprimento em mm" data-k="length" value="${r.length}"></td>
       <td class="m lar" data-l="Larg. (mm)"><input type="number" inputmode="numeric" aria-label="Largura em mm" data-k="width" value="${r.width}"></td>
       <td class="c" data-l="Girar"><input type="checkbox" aria-label="Pode girar" data-k="canRotate" ${r.canRotate ? "checked" : ""}></td>
-      <td class="x"><button class="del" aria-label="Remover ${esc(r.name)}">✕</button></td></tr>`).join("");
+      <td class="x"><button class="del" aria-label="Remover ${esc(r.name)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></td></tr>`).join("");
   }
   $("rows").addEventListener("input", (e) => {
     const tr = e.target.closest("tr"); if (!tr) return;
@@ -326,8 +327,9 @@
       if (j && j.loja && !j.liberado) {
         completo = false;
         document.body.classList.add("bloq");
-        $("print").textContent = "🔒 Imprimir plano";
-        $("csv").textContent = "🔒 Copiar lista (CSV)";
+        const cadeado = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+        $("print").innerHTML = cadeado + " Imprimir plano";
+        $("csv").innerHTML = cadeado + " Copiar lista (CSV)";
       }
     })
     .catch(() => {});
