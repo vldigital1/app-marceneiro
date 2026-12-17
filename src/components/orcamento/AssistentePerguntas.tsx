@@ -261,7 +261,7 @@ export function AssistentePerguntas({ clientes, moveisSalvos, aoConcluir }: { cl
             </motion.p>
           ) : (
             <motion.div key="fim" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl bg-leaf-50 px-4 py-3 text-sm text-leaf-700 ring-1 ring-leaf-500/30">
-              <b>Pronto!</b> Orçamento preenchido com {resp.itens.length} item(ns), total de {brl(resp.itens.reduce((s, i) => s + i.quantidade * i.valorUnitario, 0) * (1 - resp.descontoPct / 100) + resp.adicional)}. Confira abaixo e escolha o modelo.
+              <b>Pronto.</b> Orçamento preenchido com {resp.itens.length} item(ns), total de {brl(resp.itens.reduce((s, i) => s + i.quantidade * i.valorUnitario, 0) * (1 - resp.descontoPct / 100) + resp.adicional)}. Confira abaixo e escolha o modelo.
               <button type="button" onClick={reiniciar} className="mt-2 block text-xs font-semibold text-leaf-700 underline">
                 Fazer outro pelo assistente
               </button>

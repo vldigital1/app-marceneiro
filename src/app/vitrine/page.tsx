@@ -8,7 +8,7 @@ export default function VitrinePage() {
   return (
     <div className="container-page max-w-3xl py-8">
       <header className="mb-6">
-        <p className="text-xs font-bold tracking-[0.2em] text-wood-600 uppercase">Vitrine</p>
+        <p className="text-xs font-medium text-wood-600">Vitrine</p>
         <h1 className="mt-1 text-3xl text-bark-900 sm:text-4xl">Sua página para conseguir clientes</h1>
         <p className="mt-2 text-bark-600">
           Monte um portfólio com fotos dos seus trabalhos e um botão &quot;pedir orçamento&quot; que cai direto no seu WhatsApp. Divulgue o link no Instagram, no status e para quem pedir indicação.{" "}

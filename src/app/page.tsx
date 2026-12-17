@@ -38,7 +38,7 @@ export default function Home() {
           <section className="wood-grain relative overflow-hidden text-wood-50">
             <div className="container-page grid items-center gap-10 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
               <div>
-                <p className="mb-3 text-sm font-semibold tracking-widest text-wood-300 uppercase">
+                <p className="mb-3 text-sm font-medium text-wood-300">
                   Projetos prontos para executar
                 </p>
                 <h1 className="text-4xl leading-tight sm:text-5xl">
@@ -176,7 +176,7 @@ export default function Home() {
           <section className="container-page py-16">
             <div className="card grid items-center gap-8 overflow-hidden p-8 md:grid-cols-2">
               <div>
-                <p className="mb-2 text-sm font-semibold tracking-widest text-wood-600 uppercase">
+                <p className="mb-2 text-sm font-medium text-wood-600">
                   Ferramenta grátis
                 </p>
                 <h2 className="text-3xl">Plano de corte otimizado</h2>
@@ -238,7 +238,7 @@ export default function Home() {
                   href={`/blog/${p.slug}/`}
                   className="card p-5 transition hover:-translate-y-0.5 hover:shadow-(--shadow-lift)"
                 >
-                  <p className="text-xs font-semibold text-wood-600 uppercase">
+                  <p className="text-xs font-medium text-wood-600">
                     {p.tags[0]}
                   </p>
                   <h3 className="mt-2 text-lg">{p.title}</h3>

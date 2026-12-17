@@ -112,8 +112,8 @@ export function AssinarPix({ plano, valor }: { plano: Plano; valor: number }) {
     return (
       <Cartao>
         <Confete />
-        <p className="text-5xl">🎉</p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-bark-900">Bem-vindo ao {NOME_PLANO}!</h1>
+        <svg viewBox="0 0 24 24" className="mx-auto h-12 w-12 text-leaf-600" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <h1 className="mt-2 font-display text-3xl font-bold text-bark-900">Bem-vindo ao {NOME_PLANO}</h1>
         <p className="mt-3 text-bark-700">Pagamento confirmado. O app já está liberado{contaDoPlano ? <> para a conta <b>{contaDoPlano}</b></> : null}.</p>
         <p className="mt-2 text-sm text-bark-600">Abra o App do Marceneiro e entre com essa mesma conta Google.</p>
         {mensal && <p className="mt-2 text-sm text-bark-600">Nos próximos meses, o banco debita {real(valor)} sozinho. Você não precisa fazer nada.</p>}
@@ -126,7 +126,7 @@ export function AssinarPix({ plano, valor }: { plano: Plano; valor: number }) {
   if (jaTem || (!carregando && liberado && motivo !== "lancamento"))
     return (
       <Cartao>
-        <p className="text-5xl">✅</p>
+        <svg viewBox="0 0 24 24" className="mx-auto h-12 w-12 text-leaf-600" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         <h1 className="mt-2 font-display text-2xl font-bold text-bark-900">Você já tem o plano ativo</h1>
         <p className="mt-3 text-bark-700">Essa conta já está liberada. É só abrir o App do Marceneiro e entrar com a sua conta Google.</p>
         <Link href="/baixar/" className="btn-cta mt-6 w-full">
@@ -146,10 +146,10 @@ export function AssinarPix({ plano, valor }: { plano: Plano; valor: number }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pix.imagem} alt="QR Code do Pix" className="mx-auto mt-4 aspect-square w-60 rounded-xl border border-bark-900/10 bg-white p-2" />
         )}
-        <p className="mt-4 text-left text-xs font-semibold tracking-wide text-bark-700 uppercase">Pix copia e cola</p>
+        <p className="mt-4 text-left text-xs font-medium text-bark-700">Pix copia e cola</p>
         <textarea id="pix-codigo" readOnly value={pix.copia_e_cola} rows={3} onFocus={(e) => e.currentTarget.select()} className="input mt-1 resize-none font-mono text-xs break-all" />
         <button onClick={copiar} className="btn-cta mt-3 w-full text-base">
-          {copiado ? "✓ Código copiado!" : "Copiar código Pix"}
+          {copiado ? "✓ Código copiado" : "Copiar código Pix"}
         </button>
         <ol className="mt-5 space-y-1.5 text-left text-sm text-bark-700">
           <li>1. Abra o app do seu banco e escolha <b>Pix copia e cola</b> (ou leia o QR Code).</li>

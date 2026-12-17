@@ -47,7 +47,7 @@ export function PixCard({ compact = false }: { compact?: boolean }) {
       )}
 
       <div className={`rounded-xl border border-bark-900/10 bg-wood-50 ${compact ? "p-5" : "p-5 md:p-6"}`}>
-        <p className="text-xs font-bold tracking-[0.18em] text-wood-600 uppercase">PIX copia e cola · {pix.tipo}</p>
+        <p className="text-xs font-medium text-wood-600">PIX copia e cola · {pix.tipo}</p>
         <p className="num mt-2 font-mono text-2xl font-bold tracking-wide break-all text-bark-900">{pix.chaveFormatada}</p>
         {pix.valor && <p className="mt-1 text-sm text-bark-700">Valor: <strong className="text-bark-900">{pix.valor}</strong></p>}
         <div className="mt-4 grid grid-cols-2 gap-4 border-t border-bark-900/10 pt-4 text-sm">

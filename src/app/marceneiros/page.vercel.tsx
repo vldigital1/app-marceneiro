@@ -38,7 +38,7 @@ export default async function Marceneiros({ searchParams }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/api/foto.php?id=${v.fotos[0]}`} alt="" loading="lazy" className="h-full w-full object-cover" />
                 )}
-                {v.destaque && <span className="absolute top-3 left-3 rounded-full bg-wood-400 px-3 py-1 text-xs font-bold text-bark-950">⭐ Destaque</span>}
+                {v.destaque && <span className="absolute top-3 left-3 rounded-full bg-wood-400 px-3 py-1 text-xs font-medium text-bark-950">Destaque</span>}
               </div>
               <div className="p-4">
                 <p className="font-display text-xl text-bark-900 group-hover:text-wood-600">{v.nome}</p>

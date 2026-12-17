@@ -89,7 +89,7 @@ export function PrecosMdf() {
       const r = await fetch(api("mdf.php"), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uf, cidade: cidade.trim(), ...inf }) });
       const j = (await r.json()) as { ok?: boolean; erro?: string };
       if (!j.ok) return setMsgInf({ ok: false, t: j.erro ?? "Não foi possível enviar." });
-      setMsgInf({ ok: true, t: "Obrigado! Seu preço já entra na média da cidade." });
+      setMsgInf({ ok: true, t: "Obrigado. Seu preço já entra na média da cidade." });
       setInf({ produto: inf.produto, loja: inf.loja, preco: "" });
       if (resumo) void buscar();
     } catch {
@@ -133,7 +133,7 @@ export function PrecosMdf() {
         <>
           {alertas.map((p) => (
             <p key={p.produto} className={`rounded-2xl px-4 py-3 text-sm font-semibold ring-1 ${p.reajuste! > 0 ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-emerald-50 text-emerald-800 ring-emerald-200"}`}>
-              {p.reajuste! > 0 ? "⚠️ Reajuste:" : "✓ Baixou:"} {p.produto} {p.reajuste! > 0 ? "subiu" : "caiu"} {Math.abs(p.reajuste!).toLocaleString("pt-BR")}% no último mês em {cidade}.
+              {p.reajuste! > 0 ? "Reajuste:" : "Baixou:"} {p.produto} {p.reajuste! > 0 ? "subiu" : "caiu"} {Math.abs(p.reajuste!).toLocaleString("pt-BR")}% no último mês em {cidade}.
             </p>
           ))}
           {resumo.produtos.length === 0 ? (
@@ -145,7 +145,7 @@ export function PrecosMdf() {
             <div className="grid gap-3 sm:grid-cols-2">
               {resumo.produtos.map((p) => (
                 <div key={p.produto} className={cartao}>
-                  <p className="text-xs font-bold tracking-wide text-wood-600 uppercase">{p.produto}</p>
+                  <p className="text-xs font-medium text-wood-600">{p.produto}</p>
                   <p className="mt-1 font-display text-3xl text-bark-900">{brl(p.media)}</p>
                   <p className="text-xs text-bark-500">
                     média de {p.informes} preço(s) · último em {dataBR(p.ultimo)}

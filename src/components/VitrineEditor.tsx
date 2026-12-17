@@ -15,7 +15,7 @@ const SUGESTOES = ["Cozinhas planejadas", "Guarda-roupas", "Painéis de TV", "Ba
 const MAX_FOTOS = 8;
 const foto = (id: string) => `${api("foto.php")}?id=${id}`;
 const campo = "w-full rounded-xl border border-bark-900/10 bg-white px-3.5 py-2.5 text-[15px] text-bark-900 placeholder:text-bark-500/70 focus:border-wood-500 focus:ring-2 focus:ring-wood-200 focus:outline-none";
-const rotulo = "mb-1 block text-xs font-semibold tracking-wide text-bark-500 uppercase";
+const rotulo = "mb-1 block text-xs font-medium text-bark-500";
 const cartao = "rounded-3xl border border-bark-900/[0.07] bg-white/90 p-4 shadow-[0_8px_30px_-12px_rgba(36,24,15,0.18)] sm:p-5";
 
 /** Reduz a foto para caber no banco (JPEG até ~1200 px e ~280 KB). */
@@ -89,7 +89,7 @@ export function VitrineEditor() {
   if (!acesso.conta)
     return (
       <div className={cartao}>
-        <p className="font-display text-xl text-bark-900">Estamos ativando a Vitrine 🚀</p>
+        <p className="font-display text-xl text-bark-900">Estamos ativando a Vitrine</p>
         <p className="mt-1 text-bark-700">Em poucos dias você vai poder publicar a sua página com fotos dos trabalhos e receber pedidos de orçamento no WhatsApp. Volte aqui em breve!</p>
       </div>
     );
@@ -125,7 +125,7 @@ export function VitrineEditor() {
       setLogoNova("");
       setTirarLogo(false);
       setF((x) => ({ ...x, slug: j.vitrine!.slug }));
-      setMsg({ ok: true, t: "Vitrine publicada! Divulgue o link para os seus clientes." });
+      setMsg({ ok: true, t: "Vitrine publicada. Divulgue o link para os seus clientes." });
     } catch {
       setMsg({ ok: false, t: "Não foi possível salvar (fotos muito grandes ou sem internet). Tente com menos fotos." });
     } finally {
@@ -139,7 +139,7 @@ export function VitrineEditor() {
     <div className="space-y-4">
       {v && (
         <div className="rounded-3xl bg-bark-900 p-5 text-wood-50">
-          <p className="text-xs font-bold tracking-widest text-wood-300 uppercase">Sua vitrine está no ar</p>
+          <p className="text-xs font-medium text-wood-300">Sua vitrine está no ar</p>
           <p className="mt-1 font-display text-lg break-all">{link}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <a href={`/m/${v.slug}/`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-wood-400 px-4 py-2.5 text-center text-sm font-semibold text-bark-950">

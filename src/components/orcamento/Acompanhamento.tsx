@@ -103,7 +103,7 @@ function MensagemModal({ p, empresa, aoFechar }: { p: Pendencia; empresa: Empres
       <motion.div initial={{ y: 30 }} animate={{ y: 0 }} exit={{ y: 30 }} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold tracking-widest text-wood-600 uppercase">Mensagem pronta</p>
+            <p className="text-xs font-medium text-wood-600">Mensagem pronta</p>
             <h3 className="font-display text-xl text-bark-900">Para {p.nome}</h3>
           </div>
           <button onClick={aoFechar} className="rounded-full px-3 py-1 text-xl text-bark-500" aria-label="Fechar">
@@ -300,7 +300,7 @@ export function Acompanhamento({ orcamentos, clientes, empresa, aoAbrir }: { orc
       </p>
       {pend.length === 0 && (
         <div className="rounded-3xl border border-dashed border-wood-400 bg-white/70 p-8 text-center">
-          <p className="font-display text-xl text-bark-900">Tudo em dia! 👏</p>
+          <p className="font-display text-xl text-bark-900">Tudo em dia</p>
           <p className="mt-1 text-sm text-bark-500">Nenhum cliente esperando mensagem agora.</p>
         </div>
       )}

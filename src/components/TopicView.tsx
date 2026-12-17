@@ -67,7 +67,7 @@ function Quiz({ q }: { q: Pergunta }) {
       <AnimatePresence>
         {resolvido && (
           <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-sm text-bark-700">
-            <strong className="text-leaf-700">{ja && !certa ? "Já respondida." : erradas.length === 0 ? "Certo!" : "Agora sim!"}</strong> {q.explicacao}
+            <strong className="text-leaf-700">{ja && !certa ? "Já respondida." : erradas.length === 0 ? "Certo" : "Agora sim"}</strong> {q.explicacao}
           </motion.p>
         )}
       </AnimatePresence>

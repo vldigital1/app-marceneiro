@@ -93,13 +93,13 @@ export function VideosView({ videos, temas }: { videos: VideoPublico[]; temas: s
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
                   ) : (
-                    <span className="flex h-full items-center justify-center bg-gradient-to-br from-wood-200 to-wood-400 text-xl">{liberado ? "▶" : "🔒"}</span>
+                    <span className="flex h-full items-center justify-center bg-gradient-to-br from-wood-200 to-wood-400 text-xl">{liberado ? "▶" : <svg viewBox="0 0 24 24" className="inline h-5 w-5 align-[-2px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>}</span>
                   )}
                 </span>
                 <span className="min-w-0">
                   <span className="line-clamp-2 block text-sm font-semibold text-bark-900">{v.titulo}</span>
                   <span className="mt-0.5 block text-xs text-bark-500">
-                    {!v.livre && !liberado && <strong className="text-wood-600">🔒 Exclusivo · </strong>}
+                    {!v.livre && !liberado && <strong className="font-medium text-wood-600">Exclusivo · </strong>}
                     {v.tema}
                   </span>
                 </span>

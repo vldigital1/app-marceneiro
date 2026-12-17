@@ -27,13 +27,13 @@ const GRAIN: Record<string, string> = { comprimento: "no compr.", largura: "na l
 function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   return (
     <div className="flex items-center justify-between rounded-xl border border-bark-900/10 bg-wood-50 px-4 py-3">
-      <span className="font-semibold">{label}</span>
+      <span className="font-medium text-bark-900">{label}</span>
       <div className="flex items-center gap-3">
-        <button type="button" aria-label={`Diminuir ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-bark-900/10 bg-[#4a3020] text-lg font-bold disabled:opacity-35">
+        <button type="button" aria-label={`Diminuir ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="flex h-10 w-10 items-center justify-center rounded-lg border border-bark-900/15 bg-white text-xl text-bark-800 transition-colors hover:bg-wood-100 active:scale-[0.97] disabled:opacity-35">
           –
         </button>
-        <span className="num w-6 text-center font-mono text-lg font-bold text-wood-600">{value}</span>
-        <button type="button" aria-label={`Aumentar ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-bark-900/10 bg-[#4a3020] text-lg font-bold disabled:opacity-35">
+        <span className="num w-6 text-center text-lg font-medium text-bark-900">{value}</span>
+        <button type="button" aria-label={`Aumentar ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="flex h-10 w-10 items-center justify-center rounded-lg border border-bark-900/15 bg-white text-xl text-bark-800 transition-colors hover:bg-wood-100 active:scale-[0.97] disabled:opacity-35">
           +
         </button>
       </div>
@@ -58,7 +58,7 @@ function Swatches({ label, value, onChange }: { label: string; value: string; on
             aria-label={c.nome}
             title={c.nome}
             onClick={() => onChange(c.look)}
-            className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${c.look === value ? "border-sky-300 ring-2 ring-sky-300/50" : "border-bark-900/15"}`}
+            className={`h-9 w-9 rounded-full border-2 transition-colors hover:border-bark-900/40 ${c.look === value ? "border-wood-600 ring-2 ring-wood-400/50" : "border-bark-900/15"}`}
             style={{ background: corHex(c.look) }}
           />
         ))}
@@ -166,7 +166,7 @@ export function Configurator({ tipoId }: { tipoId: string }) {
           aria-label={`Modelo 3D: ${tipo.nome} ${res.dims.join(" × ")} mm. Arraste para girar.`}
           dangerouslySetInnerHTML={{ __html: svg }}
         />
-        <span className="pointer-events-none absolute top-3 left-3 rounded-md border border-bark-900/10 bg-white/90 px-2 py-1 font-mono text-[11px] font-bold tracking-widest text-bark-700">3D · ARRASTE PARA GIRAR</span>
+        <span className="pointer-events-none absolute top-3 left-3 rounded-md border border-bark-900/10 bg-white/90 px-2 py-1 text-xs text-bark-700">Arraste para girar</span>
         <span className="num pointer-events-none absolute right-3 bottom-3 rounded-md border border-bark-900/15 bg-white/90 px-2 py-1 font-mono text-xs font-bold text-bark-900">
           {res.dims[0]} × {res.dims[1]} × {res.dims[2]} mm
         </span>
@@ -278,7 +278,7 @@ export function Configurator({ tipoId }: { tipoId: string }) {
             <div className="space-y-6">
               {res.grupos.map((g) => (
                 <div key={g.key}>
-                  <p className="flex items-center gap-2 font-mono text-xs font-bold tracking-widest text-wood-600 uppercase">
+                  <p className="flex items-center gap-2 font-mono text-xs font-medium text-wood-600">
                     <span className="h-3 w-3 rounded-full border border-bark-900/15" style={{ background: g.cor }} />
                     {g.nome} · {g.pecas} peça{g.pecas > 1 ? "s" : ""}
                   </p>
@@ -287,7 +287,7 @@ export function Configurator({ tipoId }: { tipoId: string }) {
                   </a>
                   <table className="mt-3 w-full text-sm">
                     <thead>
-                      <tr className="border-b border-dashed border-bark-900/10 text-left font-mono text-[11px] tracking-wider text-bark-500 uppercase">
+                      <tr className="border-b border-dashed border-bark-900/10 text-left font-mono text-xs text-bark-500">
                         <th className="py-2 font-semibold">Peça</th>
                         <th className="py-2 font-semibold">Qtd</th>
                         <th className="py-2 font-semibold">Medida</th>

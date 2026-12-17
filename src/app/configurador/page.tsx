@@ -24,8 +24,8 @@ export default function ConfiguradorIndex() {
             <Link key={t.id} href={`/configurador/${t.id}/`} className="app-card group overflow-hidden transition-transform hover:-translate-y-1">
               <div className="relative aspect-[4/3] bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={withBase(`/renders/configurador/${t.id}.svg`)} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-                <span className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold ${t.livre && !LOJA ? "bg-leaf-600 text-white" : "bg-white/90 text-wood-600"}`}>{LOJA ? "⭐ Assinantes" : t.livre ? "Livre" : "🔒 Exclusivo"}</span>
+                <img src={withBase(`/renders/configurador/${t.id}.svg`)} alt="" className="h-full w-full object-cover" loading="lazy" />
+                <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-bark-700">{LOJA ? "Assinantes" : t.livre ? "Livre" : "Exclusivo"}</span>
               </div>
               <div className="p-4">
                 <h2 className="app-title text-2xl">{t.nome}</h2>

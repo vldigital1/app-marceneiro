@@ -50,7 +50,7 @@ export default function OfertaPage() {
       <section className="wood-grain overflow-hidden text-wood-50">
         <div className="container-page grid items-center gap-12 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <p className="mb-3 text-sm font-semibold tracking-widest text-wood-300 uppercase">Catálogo de projetos de marcenaria</p>
+            <p className="mb-3 text-sm font-medium text-wood-300">Catálogo de projetos de marcenaria</p>
             <h1 className="text-4xl sm:text-5xl">Pare de adivinhar medidas. Comece a cortar com plano.</h1>
             <p className="mt-5 text-lg text-wood-100/85">
               {stats.projects} projetos com lista de material, lista de corte otimizada para a chapa de 2750 × 1830 mm e montagem passo a passo — em PDF, prontos para a
@@ -120,7 +120,7 @@ export default function OfertaPage() {
             <Link key={p.slug} href={`/projetos/${p.slug}/`} className="group card overflow-hidden">
               <div className="aspect-square bg-gradient-to-br from-wood-100 to-wood-200/70">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.images[0]} alt={p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                <img src={p.images[0]} alt={p.title} loading="lazy" className="h-full w-full object-cover" />
               </div>
               <div className="p-3">
                 <p className="text-sm font-semibold">{p.title}</p>

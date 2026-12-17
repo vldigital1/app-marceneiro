@@ -56,7 +56,7 @@ export function Landing({ projetos, pecas }: { projetos: number; pecas: number }
       <section className="wood-grain relative overflow-hidden text-wood-50">
         <div className="container-page grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
           <div>
-            <p className="mb-3 text-sm font-semibold tracking-widest text-wood-300 uppercase">O app do marceneiro</p>
+            <p className="mb-3 text-sm font-medium text-wood-300">O app do marceneiro</p>
             <h1 className="text-4xl leading-tight sm:text-5xl">
               Projeto, orçamento e cliente novo, <span className="text-wood-300">tudo no celular.</span>
             </h1>

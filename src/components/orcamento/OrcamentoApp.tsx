@@ -26,7 +26,7 @@ const STATUS: Record<Status, { nome: string; cls: string }> = {
 const CORES_MARCA = ["#475569", "#24180f", "#111827", "#b97f35", "#9a6528", "#2563eb", "#0f766e", "#16a34a", "#dc2626", "#ea580c"];
 
 const campo = "w-full rounded-xl border border-bark-900/10 bg-white px-3.5 py-2.5 text-[15px] text-bark-900 placeholder:text-bark-500/70 focus:border-wood-500 focus:ring-2 focus:ring-wood-200 focus:outline-none";
-const rotulo = "mb-1 block text-xs font-semibold tracking-wide text-bark-500 uppercase";
+const rotulo = "mb-1 block text-xs font-medium text-bark-500";
 const cartao = "rounded-3xl border border-bark-900/[0.07] bg-white/90 p-4 shadow-[0_8px_30px_-12px_rgba(36,24,15,0.18)] backdrop-blur sm:p-5";
 
 function Titulo({ n, t, sub }: { n: number; t: string; sub?: string }) {
@@ -573,7 +573,7 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
             {tt.adicional > 0 && <span>+ {brl(tt.adicional)}</span>}
           </div>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-xs font-bold tracking-widest uppercase">Total</span>
+            <span className="text-xs font-medium">Total</span>
             <span className="font-display text-3xl">{brl(tt.total)}</span>
           </div>
         </div>
@@ -588,7 +588,7 @@ function Editor({ inicial, empresa, clientes, aoFechar }: { inicial: Orcamento; 
               key={t.id}
               type="button"
               onClick={() => up({ template: t.id })}
-              className={`w-40 shrink-0 rounded-2xl border p-3 text-left transition-all sm:w-auto ${o.template === t.id ? "border-wood-600 bg-wood-50 ring-2 ring-wood-400" : "border-bark-900/10 bg-white"}`}
+              className={`w-40 shrink-0 rounded-2xl border p-3 text-left transition-colors sm:w-auto ${o.template === t.id ? "border-wood-600 bg-wood-50 ring-2 ring-wood-400" : "border-bark-900/10 bg-white"}`}
             >
               <span
                 className="mb-2 block h-14 rounded-xl"
@@ -675,7 +675,7 @@ export function OrcamentoApp() {
   if (LOJA && !acesso.liberado)
     return (
       <div className="container-page max-w-3xl py-6">
-        <p className="text-xs font-bold tracking-[0.2em] text-wood-600 uppercase">Orçamentos</p>
+        <p className="text-xs font-medium text-wood-600">Orçamentos</p>
         <h1 className="mt-1 text-3xl text-bark-900 sm:text-4xl">Orçamento profissional em 1 minuto</h1>
         <ul className="mt-4 mb-6 space-y-1.5 text-bark-700">
           {["Orçamento com a sua logo em 6 modelos, em PDF ou imagem", "Mensagens prontas para cobrar o cliente que não respondeu", "Pós-venda: avaliação no Google, indicação e regulagem de 6 meses", "Certificado de garantia com a sua marca"].map((t) => (
@@ -729,7 +729,7 @@ function OrcamentoTela() {
         ) : (
           <>
             <header className="mb-5">
-              <p className="text-xs font-bold tracking-[0.2em] text-wood-600 uppercase">Orçamentos</p>
+              <p className="text-xs font-medium text-wood-600">Orçamentos</p>
               <h1 className="mt-1 text-3xl text-bark-900 sm:text-4xl">Orçamento profissional em 1 minuto</h1>
               <p className="mt-2 text-bark-600">Responda algumas perguntas, escolha um dos 6 modelos e envie em PDF ou imagem para o cliente.</p>
             </header>
@@ -742,7 +742,7 @@ function OrcamentoTela() {
               ].map(([k, v]) => (
                 <div key={k} className="rounded-2xl border border-bark-900/[0.07] bg-white/80 p-3 text-center backdrop-blur">
                   <p className="truncate font-display text-lg text-bark-900 sm:text-2xl">{v}</p>
-                  <p className="text-[11px] font-semibold tracking-wide text-bark-500 uppercase">{k}</p>
+                  <p className="text-xs font-medium text-bark-500">{k}</p>
                 </div>
               ))}
             </div>

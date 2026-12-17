@@ -115,7 +115,7 @@ export function WorkshopView({ projects }: { projects: WorkshopProject[] }) {
           <ul className="grid gap-4 sm:grid-cols-2">
             {salvos.map((c) => (
               <li key={c.id} className="card flex flex-col p-5">
-                <p className="text-xs font-semibold tracking-wide text-wood-600 uppercase">{c.tipoNome}</p>
+                <p className="text-xs font-medium text-wood-600">{c.tipoNome}</p>
                 <p className="mt-1 font-display text-xl font-bold">{c.cliente}</p>
                 <p className="num mt-1 text-sm text-bark-700">
                   {c.dims[0]} × {c.dims[1]} × {c.dims[2]} mm · salvo em {new Date(c.data).toLocaleDateString("pt-BR")}

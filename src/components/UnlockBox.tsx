@@ -143,12 +143,12 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <button disabled={!noApp || ocupado !== null || liberando} onClick={() => void assinar(SKU_ANUAL)} className="btn-cta flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
-                  <span className="text-xs font-semibold uppercase tracking-wide">Melhor preço · economize 50%</span>
+                  <span className="text-xs font-medium">Melhor preço · economize 50%</span>
                   <span className="font-display text-lg">{ocupado === SKU_ANUAL ? "Abrindo…" : `${anual} por ano`}</span>
                   <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
                 </button>
                 <button disabled={!noApp || ocupado !== null || liberando} onClick={() => void assinar(SKU_MENSAL)} className="btn-ghost flex flex-col items-center rounded-xl px-4 py-3 text-base disabled:opacity-60">
-                  <span className="text-xs font-semibold uppercase tracking-wide">Mensal</span>
+                  <span className="text-xs font-medium">Mensal</span>
                   <span className="font-display text-lg">{ocupado === SKU_MENSAL ? "Abrindo…" : `${mensal} por mês`}</span>
                   <span className="text-xs">{TESTE_GRATIS_DIAS} dias grátis</span>
                 </button>
@@ -204,7 +204,7 @@ export function UnlockBox({ titulo = "Conteúdo exclusivo", texto, dark = false,
         )}
         {liberando && !erro && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-sm font-semibold text-leaf-700" role="status">
-            Assinatura confirmada pela Google! Liberando seu acesso… (pode levar alguns minutos)
+            Assinatura confirmada pela Google. Liberando seu acesso… (pode levar alguns minutos)
           </motion.p>
         )}
         {ok && (

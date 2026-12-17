@@ -131,7 +131,7 @@ function Assinantes({ dados }: { dados: Resposta | null }) {
         ].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-white p-3 text-center ring-1 ring-bark-900/10">
             <p className="font-display text-2xl text-bark-900">{v}</p>
-            <p className="text-xs font-semibold text-bark-500 uppercase">{k}</p>
+            <p className="text-xs font-medium text-bark-500">{k}</p>
           </div>
         ))}
       </div>
@@ -479,14 +479,14 @@ function Vitrines() {
             <li key={x.slug} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div className="min-w-0">
                 <p className="font-semibold text-bark-900">
-                  {x.nome} {x.destaque && <span className="text-xs text-wood-600">⭐ destaque</span>} {x.oculta && <span className="text-xs text-red-600">● oculta</span>}
+                  {x.nome} {x.destaque && <span className="text-xs text-wood-600">destaque</span>} {x.oculta && <span className="text-xs text-red-600">● oculta</span>}
                 </p>
                 <p className="text-xs break-all text-bark-600">
                   {x.cidade}/{x.uf} · {x.fotos.length} foto(s) · {x.email} · atualizada {dia(x.atualizado)}
                 </p>
                 {(x.denuncias?.length ?? 0) > 0 && (
                   <div className="mt-2 rounded-xl bg-red-50 p-3 text-xs text-red-800">
-                    <p className="font-bold">🚩 {x.denuncias!.length} denúncia(s)</p>
+                    <p className="font-medium">{x.denuncias!.length} denúncia(s)</p>
                     <ul className="mt-1 list-disc pl-4">
                       {x.denuncias!.slice(0, 5).map((d, i) => (
                         <li key={i}>
@@ -556,7 +556,7 @@ export function AdminPanel() {
   const salvarCfg = useCallback(async (parte: Partial<ConfigApp>): Promise<Msg> => {
     const r = await chamar({ acao: "config-salvar", config: parte });
     if (r.config) setCfg(r.config);
-    return r.ok ? { tipo: "ok", texto: "Salvo! Já vale para todos os usuários (pode levar até 1 minuto)." } : { tipo: "erro", texto: r.erro ?? "Não foi possível salvar." };
+    return r.ok ? { tipo: "ok", texto: "Salvo. Já vale para todos os usuários (pode levar até 1 minuto)." } : { tipo: "erro", texto: r.erro ?? "Não foi possível salvar." };
   }, []);
 
   const agora = Date.now();
@@ -622,7 +622,7 @@ export function AdminPanel() {
             ].map(([k, v, destino]) => (
               <button key={k as string} type="button" onClick={() => setAba(destino as Aba)} className="rounded-2xl bg-white p-4 text-left ring-1 ring-bark-900/10 hover:ring-wood-400">
                 <p className="font-display text-3xl text-bark-900">{v}</p>
-                <p className="text-xs font-semibold text-bark-500 uppercase">{k}</p>
+                <p className="text-xs font-medium text-bark-500">{k}</p>
               </button>
             ))}
           </div>

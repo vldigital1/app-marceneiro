@@ -44,7 +44,7 @@ export function AulasHome({ modulos }: { modulos: ModuloResumo[] }) {
             ].map(([n, l]) => (
               <div key={String(l)} className="rounded-xl bg-wood-50 px-3 py-2">
                 <p className="num font-mono text-xl font-bold">{n}</p>
-                <p className="text-[11px] text-bark-500 uppercase">{l}</p>
+                <p className="text-xs text-bark-500">{l}</p>
               </div>
             ))}
           </div>
@@ -54,7 +54,7 @@ export function AulasHome({ modulos }: { modulos: ModuloResumo[] }) {
             <div key={d.k} className="flex flex-1 flex-col items-center gap-1">
               <span className="num font-mono text-[10px] text-bark-700">{d.pts || ""}</span>
               <motion.div initial={{ height: 0 }} animate={{ height: `${Math.max(4, (d.pts / max) * 64)}px` }} transition={{ duration: 0.35 }} className={`w-full rounded-t-md ${d.k === hoje() ? "bg-wood-400" : "bg-leaf-600/70"}`} />
-              <span className="text-[10px] text-bark-500 uppercase">{d.label}</span>
+              <span className="text-xs text-bark-500">{d.label}</span>
             </div>
           ))}
         </div>
@@ -97,7 +97,7 @@ export function AulasHome({ modulos }: { modulos: ModuloResumo[] }) {
                       <Link href={`/aulas/${m.id}/${t.id}/`} className="flex items-center gap-3 py-1.5 text-bark-700 hover:text-bark-950">
                         <span className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-leaf-600 text-white" : "bg-wood-100"}`}>{ok ? "✓" : i + 1}</span>
                         {t.titulo}
-                        {!aberto && <span className="ml-auto text-xs">🔒</span>}
+                        {!aberto && <span className="ml-auto text-bark-500"><svg viewBox="0 0 24 24" className="inline h-3.5 w-3.5 align-[-2px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>}
                       </Link>
                     </li>
                   );
