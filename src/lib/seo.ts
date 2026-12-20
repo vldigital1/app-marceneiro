@@ -47,7 +47,7 @@ export const ldTrilha = (itens: [string, string][]) => ({
   itemListElement: itens.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: URL_BASE + path })),
 });
 
-export const ldArtigo = (p: { slug: string; title: string; excerpt: string; publishedAt: string }) => ({
+export const ldArtigo = (p: { slug: string; title: string; excerpt: string; publishedAt: string; cover?: string }) => ({
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: p.title,
@@ -55,7 +55,7 @@ export const ldArtigo = (p: { slug: string; title: string; excerpt: string; publ
   datePublished: p.publishedAt,
   inLanguage: "pt-BR",
   mainEntityOfPage: `${URL_BASE}/blog/${p.slug}/`,
-  image: `${URL_BASE}/og.png`,
+  image: `${URL_BASE}${p.cover ?? "/og.png"}`,
   author: ORG,
   publisher: ORG,
 });

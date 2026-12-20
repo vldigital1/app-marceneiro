@@ -15,7 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = getPost((await params).slug);
-  return p ? { title: p.title, description: p.excerpt } : {};
+  return p ? { title: p.title, description: p.excerpt, ...(p.cover ? { openGraph: { images: [{ url: p.cover, width: 1200, height: 900, alt: p.title }] } } : {}) } : {};
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -36,6 +36,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <p className="mt-3 text-xs text-bark-600">
         {new Date(`${post.publishedAt}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })} · {post.readingMinutes} min
       </p>
+      {post.cover && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.cover} alt={post.title} width={1200} height={900} className="mt-6 aspect-[4/3] w-full rounded-2xl object-cover shadow-(--shadow-card)" />
+      )}
       <div className="prose-post mt-8">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}

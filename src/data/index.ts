@@ -248,7 +248,12 @@ export function getStats() {
 
 export function getPosts(): Post[] {
   return postDefs
-    .map((p) => ({ ...p, readingMinutes: Math.max(2, Math.round(p.content.split(/\s+/).length / 200)) }))
+    .map((p) => ({
+      ...p,
+      readingMinutes: Math.max(2, Math.round(p.content.split(/\s+/).length / 200)),
+      // capa gerada no Google Flow: basta salvar em public/images/blog/<slug>.jpg
+      cover: existsSync(join(process.cwd(), "public", "images", "blog", `${p.slug}.jpg`)) ? withBase(`/images/blog/${p.slug}.jpg`) : undefined,
+    }))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 

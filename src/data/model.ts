@@ -75,5 +75,7 @@ export type Post = {
   publishedAt: string;
   readingMinutes: number;
   coverPrompt: string;
+  /** foto de capa (public/images/blog/<slug>.jpg), se existir */
+  cover?: string;
   content: string;
 };
