@@ -63,6 +63,7 @@
         "cross-env",
         "VERCEL=1",
         "NEXT_PUBLIC_LOJA=1",
+        "NEXT_PUBLIC_LANCAMENTO=1",
         "next",
         "dev",
         "-p",
@@ -91,7 +92,10 @@
         "utf8",
         "reelmaker_anuncios/serie_tiao/estudio/servidor.py"
       ],
-      "port": 8830
+      "port": 8832,
+      "env": {
+        "ESTUDIO_PORTA": "8832"
+      }
     },
     {
       "name": "teste-pix",

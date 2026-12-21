@@ -28,3 +28,6 @@ docs/play/*.zip
 signing-key-info.txt
 reelmaker_anuncios/
 .env*.local
+
+# pacote v2 do app (builds e chave ficam fora do Git)
+docs/play/pacote_v2/
